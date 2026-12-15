@@ -1,10 +1,10 @@
-import {renderBudget} from './graphics-quality.mjs?v=0.17.0';
-import {currentStop} from './passengers.mjs?v=0.17.0';
-import {getCircuit} from './circuits.mjs?v=0.17.0';
-import {vehicleMotion,pedestrianMotion,streetDetails} from './visual-motion.mjs?v=0.17.0';
-import {createCourse} from './course.mjs?v=0.17.0';
+import {renderBudget} from './graphics-quality.mjs?v=0.19.0';
+import {currentStop} from './passengers.mjs?v=0.19.0';
+import {getCircuit} from './circuits.mjs?v=0.19.0';
+import {vehicleMotion,pedestrianMotion,streetDetails} from './visual-motion.mjs?v=0.19.0';
+import {createCourse} from './course.mjs?v=0.19.0';
 // Three.js renderer, independent from race simulation.
-import {getDistrict} from './world.mjs?v=0.17.0';
+import {getDistrict} from './world.mjs?v=0.19.0';
 export function createThreeRenderer(T,canvas){
   let quality='medium',budget=renderBudget(quality,window.devicePixelRatio);
   const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
@@ -162,7 +162,7 @@ export function createThreeRenderer(T,canvas){
       box(g,M.wood,front,1.10,.9,.10,2.2,1.25);
       if(budget.details){box(g,brick,front-side*.03,.25,0,.15,.38,9.9);for(const z of [-4.75,4.75])box(g,M.trim,front-side*.055,height/2,z,.16,height,.19);if(n%3===0)box(g,M.metal,x,height+.48,2,1.2,.75,1.2);}
       for(const z of [-3.2,3.2]){box(g,M.trim,front,2.25,z,.13,1.2,1.7);box(g,M.glass,front-side*.08,2.25,z,.10,1.0,1.46);box(g,M.trim,front-side*.15,2.25,z,.09,1.02,.075);}
-      if(details.shop){box(g,signMaterials[details.sign],front-side*.19,2.95,0,.16,.62,3.1);box(g,details.awning?M.canvas:M.wood,front-side*.50,2.55,0,1.05,.13,3.15);box(g,M.glass,front-side*.12,1.55,-.65,.12,1.7,1.35);}
+      if(details.shop){const shopSign=box(g,signMaterials[details.sign],front-side*.19,2.95,0,3.1,.62,.16);shopSign.rotation.y=Math.PI/2;box(g,details.awning?M.canvas:M.wood,front-side*.50,2.55,0,1.05,.13,3.15);box(g,M.glass,front-side*.12,1.55,-.65,.12,1.7,1.35);}
       if(height>4.4){for(const z of [-2,2])box(g,M.glass,front,3.72,z,.12,.80,1.3);}
       if(index%3===0){box(g,M.metal,side*7.55,2.55,4,.12,5.1,.12,true);box(g,M.metal,side*7.23,5.05,4,.72,.08,.08);box(g,M.trim,side*6.95,5.05,4,.32,.14,.23);}
       if(index%4===1)tree(g,side*8.0,-4.7);

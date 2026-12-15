@@ -1,9 +1,9 @@
-import {validReplay} from './replay.mjs?v=0.18.0';
-import {validCode,canJoin,canStart,sampleState} from './multiplayer-logic.mjs?v=0.15.0';
-import {getCircuit,recordId} from './circuits.mjs?v=0.15.0';
-import {normalizePaint} from './garage-catalog.mjs?v=0.15.0';
-import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.15.0';
-import {firebaseConfig} from './firebase-config.mjs?v=0.15.0';
+import {validReplay} from './replay.mjs?v=0.19.0';
+import {validCode,canJoin,canStart,sampleState} from './multiplayer-logic.mjs?v=0.19.0';
+import {getCircuit,recordId} from './circuits.mjs?v=0.19.0';
+import {normalizePaint} from './garage-catalog.mjs?v=0.19.0';
+import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.19.0';
+import {firebaseConfig} from './firebase-config.mjs?v=0.19.0';
 const CDN='https://www.gstatic.com/firebasejs/12.11.0/';
 export function createCloud(){
  const $=id=>document.getElementById(id),status=$('cloud-status'),account=$('cloud-account'),record=$('cloud-record');
@@ -108,5 +108,5 @@ export function createCloud(){
    setPending(owner,circuit,mergeRecords(pending(owner,circuit),r));void sync();
  }
  void init();
- return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,saveActivity,loadActivities,loadLeaderboard,submitReplay,loadSubmissions,createRoom,joinRoom,startRoom,leaveRoom,watchRoom,watchRoomStates,writeRoomState,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
+ return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,saveActivity,loadActivities,loadLeaderboard,submitReplay,loadSubmissions,createRoom,joinRoom,startRoom,leaveRoom,watchRoom,watchRoomStates,writeRoomState,setCircuit(id){const next=getCircuit(id).id;if(next===selectedCircuit)return;selectedCircuit=next;showRecord(null);if(user)void sync();}};
 }

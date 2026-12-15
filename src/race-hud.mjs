@@ -1,7 +1,7 @@
-import {currentStop} from './passengers.mjs?v=0.13.0';
-import {getCircuit} from './circuits.mjs?v=0.13.0';
-import {createCourse} from './course.mjs?v=0.13.0';
-import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.13.0';
+import {currentStop} from './passengers.mjs?v=0.19.0';
+import {getCircuit} from './circuits.mjs?v=0.19.0';
+import {createCourse} from './course.mjs?v=0.19.0';
+import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.19.0';
 export function createRaceHud(){
  const $=id=>document.getElementById(id),rank=$('rank-card'),notice=$('zone-notice'),trend=$('rank-trend');
  const markers=['player','rival-0','rival-1','rival-2'].map(id=>$('map-'+id));
@@ -17,7 +17,7 @@ export function createRaceHud(){
    const direction=positionTrend(previousPosition,s.position);
    if(direction!=='same'){trend.textContent=direction==='up'?'↑ SUBIENDO':'↓ BAJANDO';trend.dataset.direction=direction;trendUntil=elapsed+2.5;}
    if(elapsed>=trendUntil)trend.textContent='';
-   const oldZone=courseProgress(previousDistance).zone;let message=courseNotice(previousDistance,s.distance);if(p.zone!==oldZone&&s.distance>=previousDistance)message='Entrando a '+track.zones[p.zone];
+   const oldZone=courseProgress(previousDistance).zone;let message=courseNotice(previousDistance,s.distance);if(track.id!=='sechura'&&p.zone!==oldZone&&s.distance>=previousDistance)message='Entrando a '+track.zones[p.zone];
    if(message){notice.textContent=message;notice.classList.add('visible');noticeUntil=elapsed+3;}
    if(elapsed>=noticeUntil)notice.classList.remove('visible');
    previousPosition=s.position;previousDistance=s.distance;
