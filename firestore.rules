@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validRecord() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['bestTime', 'bestCoins', 'bestPosition', 'updatedAt'])
+        && d.keys().hasOnly(['bestTime', 'bestCoins', 'bestPosition', 'updatedAt'])
+        && d.bestTime is number && d.bestTime > 0 && d.bestTime <= 86400
+        && d.bestCoins is int && d.bestCoins >= 0 && d.bestCoins <= 200
+        && d.bestPosition is int && d.bestPosition >= 1 && d.bestPosition <= 4
+        && d.updatedAt == request.time;
+    }
+    match /users/{uid}/records/sechura {
+      allow get: if owner(uid);
+      allow create: if owner(uid) && validRecord();
+      allow update: if owner(uid) && validRecord()
+        && request.resource.data.bestTime <= resource.data.bestTime
+        && request.resource.data.bestCoins >= resource.data.bestCoins
+        && request.resource.data.bestPosition <= resource.data.bestPosition;
+      allow list, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

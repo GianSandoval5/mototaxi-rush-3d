@@ -37,3 +37,5 @@
 @media(max-height:440px) and (orientation:landscape){#race-info{max-width:355px}#map-card svg{height:45px}#zone-notice{position:absolute;top:30%;left:50%;transform:translateX(-50%)}#zone-notice.visible{transform:translateX(-50%)}#hud{gap:4px}.meter{margin-top:4px}}
 
 @media(min-height:600px){#map-card{width:92px}#map-card svg{height:88px}}
+
+.overlay{overflow-y:auto;align-items:center}.panel{max-height:100%;overflow:auto}#cloud-panel{margin-top:15px;padding:12px;border:1px solid #ffffff30;border-radius:12px;display:grid;gap:6px;background:#101e28}#cloud-panel small{font-size:11px;color:#c1d0db;line-height:1.35}#cloud-panel strong{font-size:14px;overflow-wrap:anywhere}.cloud-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.panel .cloud-actions button{padding:8px;font-size:12px;background:#2c4351;color:#f4f7fa;border:1px solid #ffffff35}.panel .cloud-actions button:disabled{opacity:.4;cursor:default}
