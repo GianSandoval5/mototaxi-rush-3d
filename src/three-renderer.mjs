@@ -1,5 +1,5 @@
 // Three.js renderer, independent from race simulation.
-import {getDistrict} from './world.mjs?v=0.5.1';
+import {getDistrict} from './world.mjs?v=0.6.0';
 export function createThreeRenderer(T,canvas){
   const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -73,7 +73,7 @@ export function createThreeRenderer(T,canvas){
   function car(paint){const g=new T.Group();box(g,paint,0,.62,0,1.85,.67,3.3,true);mesh(g,ball,M.glass,0,1.05,.08,.79,.60,1.12,true);for(const x of [-.93,.93])for(const z of [-1.06,1.06])wheel(g,x,z);for(const x of [-.65,.65])box(g,M.redlight,x,.70,1.67,.38,.13,.055);return g;}
   const player=taxi(paints[0]);scene.add(player);
   const finish=new T.Group();for(let row=0;row<2;row++)for(let col=0;col<12;col++)box(finish,(row+col)%2?M.rubber:M.trim,col-5.5,.012,row*.5,1,.018,.5);scene.add(finish);
-  const trafficModels=[],tokenModels=[];
+  const trafficModels=[],tokenModels=[],rivalModels=[];
   const ground=box(scene,M.sand,0,-.14,-57,120,.24,150);
   function tree(g,x,z){
     const trunk=mesh(g,cyl,M.wood,x,1.7,z,.13,3.4,.13,true);trunk.rotation.z=.07;
@@ -127,6 +127,7 @@ export function createThreeRenderer(T,canvas){
     camX+=(state.x-camX)*lerp;steer+=((Number(keys.has('right'))-Number(keys.has('left')))*-.16-steer)*lerp;
     player.position.x=state.x;player.rotation.y=steer;
     player.visible=state.inv<=0||Math.floor(state.inv*8)%2===0;
+    state.rivals.forEach((r,i)=>{let g=rivalModels[i];if(!g){g=taxi(paints[r.color]);scene.add(g);rivalModels[i]=g;}const z=state.distance-r.distance;g.visible=z<9&&z>-145;g.position.set(r.x,0,z);});
     state.traffic.forEach((t,i)=>{let g=trafficModels[i];if(!g){g=t.moto?taxi(paints[t.color]):car(paints[t.color]);scene.add(g);trafficModels[i]=g;}const z=state.distance-t.z;g.visible=z<9&&z>-150;g.position.set(t.x,0,z);});
     state.tokens.forEach((t,i)=>{let g=tokenModels[i];if(!g){g=new T.Mesh(coinGeo,M.gold);g.rotation.x=Math.PI/2;scene.add(g);tokenModels[i]=g;}const z=state.distance-t.z;g.visible=!t.taken&&z<4&&z>-100;g.position.set(t.x,.9,z);g.rotation.y=performance.now()*.003;});
     const side=mode===1?3.5:0;

@@ -1,15 +1,16 @@
+import {createRivals,advanceRivals,racePosition} from './race-features.mjs?v=0.6.0';
 export function createRace() {
   const finish=1200, lanes=[-3.6,0,3.6], clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const s={}; 
   function reset(){
     let seed=12345;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-    Object.assign(s,{distance:0,x:0,speed:0,health:100,coins:0,nitro:100,inv:0,status:'playing',traffic:[],tokens:[]});
+    Object.assign(s,{distance:0,x:0,speed:0,health:100,coins:0,nitro:100,inv:0,status:'playing',traffic:[],tokens:[],rivals:createRivals(),elapsed:0,position:1});
     for(let i=0;i<36;i++)s.traffic.push({z:48+i*37+rng()*12,x:lanes[Math.floor(rng()*3)],v:5+rng()*8,moto:i%3===0,color:i%4,hit:false});
     for(let i=0;i<40;i++)s.tokens.push({z:26+i*30,x:lanes[Math.floor(rng()*3)],taken:false});
   }
   function step(dt,keys=new Set()){
     if(s.status!=='playing'||!Number.isFinite(dt)||dt<=0)return [];
-    dt=Math.min(dt,.04);
+    dt=Math.min(dt,.04);s.elapsed+=dt;advanceRivals(s.rivals,dt,s.elapsed);
     const events=[],brake=keys.has('brake'),boost=!brake&&keys.has('nitro')&&s.nitro>1&&s.speed>4;
     s.speed=clamp(s.speed+dt*(brake?-22:keys.has('gas')||boost?11:-3.8),0,boost?32:21);
     s.nitro=clamp(s.nitro+dt*(boost?-25:5),0,100);
@@ -22,6 +23,7 @@ export function createRace() {
     }
     for(const t of s.tokens){if(!t.taken&&Math.abs(t.z-s.distance)<1.8&&Math.abs(t.x-s.x)<1.2){t.taken=true;s.coins+=5;events.push('coin');}}
     if(s.health<=0)s.status='lost';else if(s.distance>=finish)s.status='won';
+    s.position=racePosition(s.rivals,s.distance,s.status==='won'?s.elapsed:null);
     return events;
   }
   reset();return {state:s,reset,step};

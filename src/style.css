@@ -9,3 +9,5 @@
 
 /* iOS: no sticky :active state; highlight only reconciled input. */
 .touch button:active{background:#15252ba8;color:white}.touch button.held,.touch button.held:active{background:#e79936;color:#161e25}.touch,.touch button{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.panel button:disabled{opacity:.55;cursor:wait}
+
+#sound{pointer-events:auto;border:1px solid #ffffff70;color:white;background:#15252ba8;border-radius:12px;min-width:35px;height:32px;font-size:20px;cursor:pointer}
