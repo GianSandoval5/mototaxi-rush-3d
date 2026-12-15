@@ -1,7 +1,7 @@
-import {getCircuit,recordId} from './circuits.mjs?v=0.13.0';
-import {normalizePaint} from './garage-catalog.mjs?v=0.13.0';
-import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.13.0';
-import {firebaseConfig} from './firebase-config.mjs?v=0.13.0';
+import {getCircuit,recordId} from './circuits.mjs?v=0.14.0';
+import {normalizePaint} from './garage-catalog.mjs?v=0.14.0';
+import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.14.0';
+import {firebaseConfig} from './firebase-config.mjs?v=0.14.0';
 const CDN='https://www.gstatic.com/firebasejs/12.11.0/';
 export function createCloud(){
  const $=id=>document.getElementById(id),status=$('cloud-status'),account=$('cloud-account'),record=$('cloud-record');
@@ -19,6 +19,22 @@ export function createCloud(){
      await F.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{uid,circuit,delivered:result.delivered,fares:result.fares,createdAt:F.serverTimestamp()});});
      return true;
    }catch{return false;}
+ }
+ async function saveActivity(uid,id,a){
+   if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');
+   const ref=F.doc(db,'users',uid,'activity',id);
+   await F.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{uid,...a,createdAt:F.serverTimestamp()});});
+ }
+ async function loadActivities(uid){
+   if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');
+   const result=[],collection=F.collection(db,'users',uid,'activity');let cursor;
+   while(true){if(user?.uid!==uid)throw Error('Cuenta cambió');const clauses=[F.orderBy(F.documentId()),F.limit(100)];if(cursor)clauses.push(F.startAfter(cursor));const snap=await F.getDocsFromServer(F.query(collection,...clauses));for(const doc of snap.docs)result.push([doc.id,doc.data()]);if(snap.size<100)break;cursor=snap.docs.at(-1);}
+   return result;
+ }
+ async function loadLeaderboard(circuit){
+   if(!user)throw Error('Inicia sesión');const id=getCircuit(circuit).id;
+   const snap=await F.getDocsFromServer(F.query(F.collection(db,'leaderboards',id,'entries'),F.orderBy('time','asc'),F.limit(10)));
+   return snap.docs.map(doc=>doc.data()).filter(r=>typeof r.alias==='string'&&r.alias.length<=40&&Number.isFinite(r.time)&&r.time>0&&r.time<=86400).map(r=>({alias:r.alias,time:r.time}));
  }
  function say(message){status.textContent=message;}
  function controls(){google.disabled=!ready||busy||!!(user&&!user.isAnonymous);guest.disabled=!ready||busy||!!user;logout.disabled=!ready||busy||!user;retry.disabled=!ready||busy||syncing||!user;}
@@ -69,5 +85,5 @@ export function createCloud(){
    setPending(owner,circuit,mergeRecords(pending(owner,circuit),r));void sync();
  }
  void init();
- return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
+ return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,saveActivity,loadActivities,loadLeaderboard,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
 }

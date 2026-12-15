@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.13.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.14.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
@@ -64,3 +64,6 @@ Tres variantes ficticias de 1200 m: Sechura, Paita y Catacaos, con curvas, tráf
 
 ## v0.13 — Modo pasajeros
 Tres viajes por turno (tarifas virtuales S/ 4, 5 y 6). Detenerse o bajar de 9 km/h en la zona marcada del carril indicado; pasar de largo pierde el viaje. Sin rivales ni monedas de carrera. Marcador de parada en el mapa y en 3D; figura de pasajero esperando en la vereda y a bordo en Three.js. Al finalizar el turno, los viajes completados se guardan localmente por UID y, si hay sesión activa del mismo UID, en `users/{uid}/shifts/{shiftId}` con reglas de creación privada e inmutable. No hay saldo canjeable, compras ni economía validada por servidor; los datos son declarados por cliente. No hay reintento automático de turnos fallidos en nube. 15 aserciones de lógica de pasajeros pasaron en JS aislado. Pruebas reales y despliegue de reglas/Hosting pendientes.
+
+## v0.14 — Progreso y clasificación preparada
+XP personal: 50 por carrera finalizada, 50 adicionales por primer puesto, 1 por cada 5 monedas y 25 por pasajero entregado. Nivel cada 250 XP y siete logros. Historial local por UID, sincronización de eventos privados inmutables en `users/{uid}/activity/{activityId}`, sin duplicar IDs; sincronización manual del historial completo paginado de 100 en 100, para alpha. No se importan resultados anteriores automáticamente. El cliente puede falsear su historial personal: no concede saldo confiable ni clasificación. Top 10 por circuito de `leaderboards/{circuit}/entries`, de solo lectura para usuarios autenticados; no existe aún servicio de validación/publicación, por lo que puede estar vacío. No incluir PII en las futuras entradas públicas. Se reparó sintaxis dañada de reglas de turnos. 15 aserciones puras de progreso. Pruebas de navegador y emulador pendientes. No desplegar Firebase hasta el final.
