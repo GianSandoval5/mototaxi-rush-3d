@@ -1,9 +1,10 @@
-const VERSION='0.19.0';
+const VERSION='1.0.0-rc.1';
 const SCOPE=self.registration.scope;
 const PREFIX='mototaxi-rush-shell-'+SCOPE+'-';
 const CACHE=PREFIX+VERSION;
 const PATHS=[
   "index.html",
+  "privacy.html",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",

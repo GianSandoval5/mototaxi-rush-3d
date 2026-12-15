@@ -56,3 +56,5 @@
 
 /* Respect the native hidden attribute even on flex/grid panels. */
 [hidden]{display:none!important}#room-code{user-select:text;-webkit-user-select:text;touch-action:manipulation}
+
+.panel footer a{color:#ffcf70;text-underline-offset:3px}.panel footer{line-height:1.6}
