@@ -30,7 +30,7 @@ export function createThreeRenderer(T,canvas){
   function archGeometry(){
     const vertices=[],indices=[],n=24;
     for(let i=0;i<=n;i++){const a=Math.PI*i/n;for(const z of [-.93,.93])vertices.push(.89*Math.cos(a),1.46+.45*Math.sin(a),z);}
-    for(let i=0;i<n;i++){const a=2*i;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
+    for(let i=0;i<n;i++){const a=2*i;indices.push(a,a+2,a+1,a+1,a+2,a+3);}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;
   }
   const canopy=archGeometry();const roofMaterial=M.canvas.clone();roofMaterial.side=T.DoubleSide;
