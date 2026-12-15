@@ -1,13 +1,14 @@
-import {vehicleMotion,pedestrianMotion,streetDetails} from './visual-motion.mjs?v=0.11.0';
-import {createCourse} from './course.mjs?v=0.11.0';
+import {getCircuit} from './circuits.mjs?v=0.12.0';
+import {vehicleMotion,pedestrianMotion,streetDetails} from './visual-motion.mjs?v=0.12.0';
+import {createCourse} from './course.mjs?v=0.12.0';
 // Three.js renderer, independent from race simulation.
-import {getDistrict} from './world.mjs?v=0.11.0';
+import {getDistrict} from './world.mjs?v=0.12.0';
 export function createThreeRenderer(T,canvas){
   const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;
   gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.25;
-  const course=createCourse();
+  let track=getCircuit('sechura'),course=createCourse();
   const scene=new T.Scene();scene.background=new T.Color(0x90c6e4);scene.fog=new T.Fog(0xb4c5ca,48,160);
   const camera=new T.PerspectiveCamera(59,1,.15,180);
   scene.add(new T.HemisphereLight(0xe0f2ff,0xbda17a,2.1));
@@ -121,7 +122,7 @@ export function createThreeRenderer(T,canvas){
   }
   function place(object,origin,distance,lane=0,y=0){const p=course.relative(origin,distance,lane);object.position.set(p.x,y,p.z);object.rotation.y=p.yaw;return p;}
   function segment(index){
-    const g=new T.Group(),district=getDistrict(index*12).id;
+    const g=new T.Group(),district=getDistrict(index*12,track.id).id;
     ribbon(g,index,-6,6,0,M.road);
     for(const x of [-1.8,1.8])ribbon(g,index,x-.05,x+.05,.012,M.stripe,-1.7,1.7);
     for(const side of [-1,1]){
@@ -169,8 +170,8 @@ export function createThreeRenderer(T,canvas){
     syncChunks(state.distance);
     for(const g of chunks.values())for(const o of g.children){const w=o.userData.walker;if(!w)continue;const m=pedestrianMotion(state.elapsed,w.seed);o.position.z=w.z+m.offset;o.position.y=.14+m.bob;w.legs[0].rotation.x=m.stride;w.legs[1].rotation.x=-m.stride;w.arms[0].rotation.x=-m.stride*.7;w.arms[1].rotation.x=m.stride*.7;}
     place(finish,state.distance,1200);finish.visible=state.distance>=1040;
-    const district=getDistrict(state.distance);scene.fog.color.setRGB(...district.fog,T.SRGBColorSpace);
-    scene.background.setHex(district.id==='costa'?0x8cc8e7:0x9acbe6);
+    const district=getDistrict(state.distance,track.id);scene.fog.color.setRGB(...district.fog,T.SRGBColorSpace);
+    scene.background.setHex(track.sky);sun.intensity=track.light;
     const lerp=1-Math.exp(-7*Math.min(.1,Math.max(0,dt)));
     camX+=(state.x-camX)*lerp;steer+=((Number(keys.has('right'))-Number(keys.has('left')))*-.16-steer)*lerp;
     player.position.x=state.x;player.rotation.y=steer;animateVehicle(player,state.distance,state.speed,steer);
@@ -182,5 +183,6 @@ export function createThreeRenderer(T,canvas){
     camera.position.set(camX+side,mode===1?3.5:4.1,mode===1?6.7:7.6);camera.fov=(w/h<.8?67:58)+state.speed*.15;camera.updateProjectionMatrix();const ahead=course.relative(state.distance,state.distance+12);camera.lookAt(camX*.8+ahead.x,1.45,ahead.z);
     gl.render(scene,camera);
   }
-  return {render,setPlayerPaint(hex){playerPaint.color.setHex(hex);},toggleCamera(){mode=(mode+1)%2;return mode;}};
+  function setCircuit(id){track=getCircuit(id);course=createCourse(track.bendScale);for(const g of chunks.values()){scene.remove(g);g.traverse(o=>{if(o.userData.chunkGeometry)o.geometry.dispose();});}chunks.clear();camX=0;steer=0;prior=0;}
+  return {render,setCircuit,setPlayerPaint(hex){playerPaint.color.setHex(hex);},toggleCamera(){mode=(mode+1)%2;return mode;}};
 }

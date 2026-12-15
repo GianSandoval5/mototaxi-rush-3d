@@ -1,13 +1,13 @@
-export function headingAt(d){
+export function headingAt(d,scale=1){
   const bends=[[75,235,.65],[260,420,-.70],[480,640,.82],[680,840,-.80],[890,1090,.64]];
-  for(const [start,end,angle] of bends)if(d>start&&d<end)return angle*Math.sin(Math.PI*(d-start)/(end-start))**2;
+  for(const [start,end,angle] of bends)if(d>start&&d<end)return scale*angle*Math.sin(Math.PI*(d-start)/(end-start))**2;
   return 0;
 }
-export function createCourse(){
+export function createCourse(scale=1){
   const min=-48,max=1450,points=[{x:0,z:48}];
-  for(let d=min;d<max;d++){const p=points[points.length-1],h=headingAt(d+.5);points.push({x:p.x+Math.sin(h),z:p.z-Math.cos(h)});}
+  for(let d=min;d<max;d++){const p=points[points.length-1],h=headingAt(d+.5,scale);points.push({x:p.x+Math.sin(h),z:p.z-Math.cos(h)});}
   function at(distance,lane=0){
-    const d=Number.isFinite(distance)?distance:0,q=Math.max(min,Math.min(max,d)),i=Math.floor(q-min),f=q-min-i,a=points[i],b=points[Math.min(i+1,points.length-1)],h=headingAt(q);
+    const d=Number.isFinite(distance)?distance:0,q=Math.max(min,Math.min(max,d)),i=Math.floor(q-min),f=q-min-i,a=points[i],b=points[Math.min(i+1,points.length-1)],h=headingAt(q,scale);
     return {x:a.x+(b.x-a.x)*f+Math.sin(h)*(d-q)+Math.cos(h)*lane,z:a.z+(b.z-a.z)*f-Math.cos(h)*(d-q)+Math.sin(h)*lane,heading:h};
   }
   function relative(origin,distance,lane=0){
