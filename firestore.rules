@@ -22,6 +22,19 @@ service cloud.firestore {
         && request.resource.data.bestPosition <= resource.data.bestPosition;
       allow list, delete: if false;
     }
+    match /users/{uid}/garage/settings {
+      function validGarage() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['uid', 'paint', 'updatedAt'])
+          && d.keys().hasOnly(['uid', 'paint', 'updatedAt'])
+          && d.uid == uid
+          && d.paint in ['rojo', 'azul', 'verde', 'amarillo', 'negro', 'blanco']
+          && d.updatedAt == request.time;
+      }
+      allow get: if owner(uid);
+      allow create, update: if owner(uid) && validGarage();
+      allow list, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
