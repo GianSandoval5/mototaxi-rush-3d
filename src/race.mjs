@@ -1,4 +1,4 @@
-import {createRivals,advanceRivals,racePosition} from './race-features.mjs?v=0.7.0';
+import {createRivals,advanceRivals,racePosition} from './race-features.mjs?v=0.8.0';
 export function createRace() {
   const finish=1200, lanes=[-3.6,0,3.6], clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const s={}; 

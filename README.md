@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.7.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.8.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
@@ -43,3 +43,6 @@ Tres rivales de ritmo simulado (no tienen física de colisiones con el jugador),
 
 ## v0.7 — HUD competitivo
 Posición destacada 1–4, aviso de adelantamiento, distancia restante, barra de progreso dividida en tres zonas y minimapa del recorrido lineal con los cuatro corredores y carriles aproximados. Rojo con borde blanco: jugador; azul, verde y amarillo: rivales. Avisos al entrar en Centro/Costa y a 200 m de meta. El minimapa es esquemático, no GPS ni plano real. Diecinueve aserciones nuevas de lógica; pendiente comprobación visual en dispositivos reales.
+
+## v0.8 — Circuito curvo
+Five smooth bends, continuous road/sidewalk meshes in Three.js, decorative side streets and crosswalks, camera looking ahead, vehicles and collectibles following the same arc-length route. The live minimap follows the new route. Lane-based arcade steering automatically follows the track; side streets are decorative, not navigable. Legacy WebGL remains a straight fallback with its own straight minimap. Original procedural models, not a geographic reconstruction or GLTF assets. 22 isolated course assertions; visual GPU validation pending.
