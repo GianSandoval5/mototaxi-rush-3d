@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.10.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.11.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
@@ -55,3 +55,6 @@ Desde la raíz del repo, con Firebase CLI autenticada en tu cuenta: `npm run bui
 
 ## v0.10 — Garaje por UID
 Seis pinturas cosméticas gratuitas; selección local separada por UID y opción explícita para guardar/recargar `users/{uid}/garage/settings` con campo `uid`. Los récords privados anteriores siguen en `users/{uid}/records/sechura` sin migración. Los nuevos récords locales se separan también por UID; no se importan automáticamente los antiguos récords locales globales para evitar asignarlos a otra cuenta. Los datos de invitado no autenticado quedan en su propio espacio local. Las reglas nuevas deben publicarse antes de usar el garaje en nube. No hay compras ni economía confiable todavía. Doce aserciones de catálogo y aislamiento de claves pasaron en JavaScript aislado. Pruebas del emulador y navegador pendientes.
+
+## v0.11 — Vida en las calles
+Mototaxis procedurales con brazos, espejos, faro y ruedas con radios animados; oscilación visual de suspensión y leve inclinación al girar; peatones decorativos animados en veredas, tiendas con letreros originales en español y postes renovados. El motor Three.js mantiene la pintura seleccionada y la simulación de carrera sin cambios. Son modelos procedurales, no GLTF ni fotorealistas. Los peatones no entran a la calzada ni tienen colisiones. 14 aserciones de movimiento y detalles ejecutadas en JavaScript aislado. Prueba visual y rendimiento móvil pendientes.

@@ -1,13 +1,13 @@
-import {createGarage} from './garage.mjs?v=0.10.0';
-import {storageKey,paintHex} from './garage-catalog.mjs?v=0.10.0';
-import {createCloud} from './cloud.mjs?v=0.10.0';
-import {createRaceHud} from './race-hud.mjs?v=0.10.0';
-import {createAudio} from './audio.mjs?v=0.10.0';
-import {recordResult} from './race-features.mjs?v=0.10.0';
-import {getDistrict} from './world.mjs?v=0.10.0';
-import {createRace} from './race.mjs?v=0.10.0';
-import {createBestRenderer} from './renderer-select.mjs?v=0.10.0';
-import {createInput} from './input.mjs?v=0.10.0';
+import {createGarage} from './garage.mjs?v=0.11.0';
+import {storageKey,paintHex} from './garage-catalog.mjs?v=0.11.0';
+import {createCloud} from './cloud.mjs?v=0.11.0';
+import {createRaceHud} from './race-hud.mjs?v=0.11.0';
+import {createAudio} from './audio.mjs?v=0.11.0';
+import {recordResult} from './race-features.mjs?v=0.11.0';
+import {getDistrict} from './world.mjs?v=0.11.0';
+import {createRace} from './race.mjs?v=0.11.0';
+import {createBestRenderer} from './renderer-select.mjs?v=0.11.0';
+import {createInput} from './input.mjs?v=0.11.0';
 const $=id=>document.getElementById(id),race=createRace(),s=race.state;
 let mode='menu',last=null,acc=0,toastTime=0;
 const fixed=1/60,audio=createAudio(),raceHud=createRaceHud(),cloud=createCloud();
@@ -29,7 +29,7 @@ const input=createInput({isPlaying:()=>mode==='playing',onToggle:()=>{if(mode===
 let renderer;
 const garage=createGarage(cloud,paint=>{if(renderer&&mode!=='playing'&&mode!=='paused')renderer.setPlayerPaint(paintHex(paint));});
 $('start').disabled=true;
-try{const result=await createBestRenderer($('view'));renderer=result.renderer;renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.setCurved(result.engine==='Three.js');$('engine').textContent=result.engine+' · v0.10.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.10.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
+try{const result=await createBestRenderer($('view'));renderer=result.renderer;renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.setCurved(result.engine==='Three.js');$('engine').textContent=result.engine+' · v0.11.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.11.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
 $('start').onclick=()=>{try{audio.unlock();}catch(error){console.warn('Audio no disponible',error);}if(mode!=='paused'){race.reset();raceOwner=cloud.currentUid();renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');};
 $('sound').onclick=()=>{try{audio.unlock();const muted=audio.toggle();$('sound').textContent=muted?'🔇':'♪';$('sound').setAttribute('aria-pressed',String(!muted));}catch(error){console.warn(error);}};
 $('camera').onclick=()=>{if(renderer){renderer.toggleCamera();}};
@@ -47,6 +47,6 @@ function frame(now){
     toastTime=Math.max(0,toastTime-dt);if(!toastTime)$('toast').style.opacity=0;hud();
   }
   audio.update(s.speed,input.keys.has('gas'),mode==='playing');
-  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.10.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
+  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.11.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
 }
 hud();if(renderer)requestAnimationFrame(frame);

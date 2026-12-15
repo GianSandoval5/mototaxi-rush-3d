@@ -1,4 +1,4 @@
-import {COLORS,normalizePaint,storageKey} from './garage-catalog.mjs?v=0.10.0';
+import {COLORS,normalizePaint,storageKey} from './garage-catalog.mjs?v=0.11.0';
 export function createGarage(cloud,onPaint){
  const $=id=>document.getElementById(id),choices=$('garage-colors'),status=$('garage-status'),save=$('garage-save'),reload=$('garage-reload');
  let uid=null,paint='rojo',generation=0,busy=false,enabled=true,dirty=false;
