@@ -1,18 +1,27 @@
+import {createActionState} from './action-state.mjs?v=0.5.1';
 const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake',' ':'nitro'};
 export function createInput({isPlaying,onToggle,onBlur}){
-  const keys=new Set(),sources=new Map();
-  const refresh=()=>{keys.clear();for(const action of sources.values())keys.add(action);};
-  const set=(id,action)=>{sources.set(id,action);refresh();};
-  const release=id=>{sources.delete(id);refresh();};
-  function clear(){sources.clear();refresh();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
-  window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(map[k]){e.preventDefault();if(isPlaying())set('key:'+k,map[k]);}if(k==='p'&&!e.repeat)onToggle();});
-  window.addEventListener('keyup',e=>release('key:'+(e.key.length===1?e.key.toLowerCase():e.key)));
-  window.addEventListener('blur',()=>{clear();onBlur();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();onBlur();}});
-  for(const b of document.querySelectorAll('[data-key]')){
-    const active=new Set();
-    b.addEventListener('pointerdown',e=>{e.preventDefault();if(!isPlaying())return;b.setPointerCapture(e.pointerId);active.add(e.pointerId);set('pointer:'+e.pointerId,b.dataset.key);b.classList.add('held');});
-    for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,e=>{active.delete(e.pointerId);release('pointer:'+e.pointerId);if(!active.size)b.classList.remove('held');});
+  const state=createActionState(),buttons=[...document.querySelectorAll('[data-key]')];
+  const paint=()=>{for(const b of buttons)b.classList.toggle('held',state.keys.has(b.dataset.key));};
+  const clear=()=>{state.clear();paint();};
+  const actionAt=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-key]')?.dataset.key;
+  // Reconcile all currently live fingers on every touch event. Do not rely on
+  // pointer capture or individual button release events in iOS webviews.
+  function touch(e){
+    if(!isPlaying()){clear();return;}
+    const entries=[];
+    for(const t of e.touches){const action=actionAt(t.clientX,t.clientY);if(action)entries.push(['touch:'+t.identifier,action]);}
+    if(entries.length||e.target?.closest?.('[data-key]'))e.preventDefault();
+    state.sync('touch:',entries);paint();
   }
-  return {keys,clear};
+  for(const name of ['touchstart','touchmove','touchend','touchcancel'])document.addEventListener(name,touch,{passive:false,capture:true});
+  // Mouse and pen only: touch is handled independently above.
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||!isPlaying())return;const action=actionAt(e.clientX,e.clientY);if(action){e.preventDefault();state.set('pointer:'+e.pointerId,action);paint();}});
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const id='pointer:'+e.pointerId;if(!e.buttons||!isPlaying()){state.release(id);}else{const action=actionAt(e.clientX,e.clientY);if(action)state.set(id,action);else state.release(id);}paint();});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(name,e=>{state.release('pointer:'+e.pointerId);paint();},true);
+  window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(map[k]){e.preventDefault();if(isPlaying())state.set('key:'+k,map[k]);paint();}if(k==='p'&&!e.repeat)onToggle();});
+  window.addEventListener('keyup',e=>{state.release('key:'+(e.key.length===1?e.key.toLowerCase():e.key));paint();});
+  const suspend=()=>{clear();onBlur();};window.addEventListener('blur',suspend);window.addEventListener('pagehide',suspend);window.addEventListener('orientationchange',suspend);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
+  return {keys:state.keys,clear};
 }

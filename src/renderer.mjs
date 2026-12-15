@@ -1,4 +1,4 @@
-import {getDistrict,updateCamera} from './world.mjs';
+import {getDistrict,updateCamera} from './world.mjs?v=0.5.1';
 export function createRenderer(canvas){
 const gl=canvas.getContext('webgl',{antialias:true,alpha:true});
 if(!gl)throw Error('WebGL unavailable');
