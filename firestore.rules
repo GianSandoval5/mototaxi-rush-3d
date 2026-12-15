@@ -147,6 +147,22 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+    match /users/{uid}/submissions/{submissionId} {
+      function validSubmission() {
+        let d = request.resource.data;
+        return validId(submissionId)
+          && d.keys().hasAll(['uid','circuit','version','trace','status','createdAt'])
+          && d.keys().hasOnly(['uid','circuit','version','trace','status','createdAt'])
+          && d.uid == uid && d.circuit in ['sechura','paita','catacaos']
+          && d.version == 'race-v1' && d.status == 'pending'
+          && d.trace is string && d.trace.size() >= 2250 && d.trace.size() <= 18000
+          && d.trace.matches('^[0-9a-v]+$') && d.createdAt == request.time;
+      }
+      allow get: if owner(uid);
+      allow list: if owner(uid) && request.query.limit <= 100;
+      allow create: if owner(uid) && validSubmission();
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

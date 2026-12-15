@@ -1,3 +1,4 @@
+import {validReplay} from './replay.mjs?v=0.18.0';
 import {validCode,canJoin,canStart,sampleState} from './multiplayer-logic.mjs?v=0.15.0';
 import {getCircuit,recordId} from './circuits.mjs?v=0.15.0';
 import {normalizePaint} from './garage-catalog.mjs?v=0.15.0';
@@ -48,6 +49,16 @@ export function createCloud(){
  function watchRoom(id,onValue,onError){return F.onSnapshot(roomRef(id),{includeMetadataChanges:true},snap=>{if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)onValue(snap.exists()?snap.data():null);},onError);}
  function watchRoomStates(id,onValue,onError){roomRef(id);return F.onSnapshot(F.query(F.collection(db,'rooms',id,'states'),F.limit(4)),snap=>onValue(snap.docs.map(d=>[d.id,d.data()])),onError);}
  async function writeRoomState(id,state){const uid=user?.uid;roomRef(id);await F.setDoc(F.doc(db,'rooms',id,'states',uid),{uid,...sampleState(state),updatedAt:F.serverTimestamp()});}
+ async function submitReplay(a){
+   if(!user||user.uid!==a.uid||!validReplay(a)||!/^[a-f0-9-]{36}$/.test(a.id))throw Error('Repetición no válida');
+   const ref=F.doc(db,'users',a.uid,'submissions',a.id);
+   await F.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{uid:a.uid,circuit:a.circuit,version:a.version,trace:a.trace,status:'pending',createdAt:F.serverTimestamp()});else if(snap.data().trace!==a.trace||snap.data().circuit!==a.circuit||snap.data().version!==a.version)throw Error('ID ya utilizado');});
+ }
+ async function loadSubmissions(uid){
+   if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');
+   const snap=await F.getDocsFromServer(F.query(F.collection(db,'users',uid,'submissions'),F.orderBy('createdAt','desc'),F.limit(10)));
+   return snap.docs.map(d=>d.data());
+ }
  function say(message){status.textContent=message;}
  function controls(){google.disabled=!ready||busy||!!(user&&!user.isAnonymous);guest.disabled=!ready||busy||!!user;logout.disabled=!ready||busy||!user;retry.disabled=!ready||busy||syncing||!user;}
  function showRecord(r){record.textContent=r?'Récord en nube: '+r.bestTime.toFixed(1)+' s · S/ '+r.bestCoins+' · '+r.bestPosition+'º':'Sin récord en la nube';}
@@ -97,5 +108,5 @@ export function createCloud(){
    setPending(owner,circuit,mergeRecords(pending(owner,circuit),r));void sync();
  }
  void init();
- return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,saveActivity,loadActivities,loadLeaderboard,createRoom,joinRoom,startRoom,leaveRoom,watchRoom,watchRoomStates,writeRoomState,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
+ return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,saveActivity,loadActivities,loadLeaderboard,submitReplay,loadSubmissions,createRoom,joinRoom,startRoom,leaveRoom,watchRoom,watchRoomStates,writeRoomState,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
 }
