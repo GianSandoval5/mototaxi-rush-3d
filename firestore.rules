@@ -103,7 +103,7 @@ service cloud.firestore {
         return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
           && after is list && after.size() <= 4 && after.toSet().size() == after.size()
           && resource.data.host in after
-          && ((! (request.auth.uid in before) && request.auth.uid in after
+          && ((!(request.auth.uid in before) && request.auth.uid in after
                 && after.size() == before.size() + 1 && after.hasAll(before))
             || (request.auth.uid in before && !(request.auth.uid in after)
                 && after.size() == before.size() - 1 && before.hasAll(after)));
