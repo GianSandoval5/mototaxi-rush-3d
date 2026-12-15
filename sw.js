@@ -1,4 +1,4 @@
-const VERSION='0.18.0';
+const VERSION='0.19.0';
 const SCOPE=self.registration.scope;
 const PREFIX='mototaxi-rush-shell-'+SCOPE+'-';
 const CACHE=PREFIX+VERSION;
