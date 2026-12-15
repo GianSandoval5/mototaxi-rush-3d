@@ -1,5 +1,5 @@
-import {createRenderer as legacy} from './renderer.mjs?v=0.6.0';
-import {createThreeRenderer} from './three-renderer.mjs?v=0.6.0';
+import {createRenderer as legacy} from './renderer.mjs?v=0.7.0';
+import {createThreeRenderer} from './three-renderer.mjs?v=0.7.0';
 export async function createBestRenderer(canvas){
   try{
     // Fixed version; no bundler or build workflow needed.
