@@ -35,27 +35,51 @@ service cloud.firestore {
       allow create, update: if owner(uid) && validGarage();
       allow list, delete: if false;
     }
+    function validFare(delivered, fares) {
+      return delivered is int && fares is int
+        && ((delivered == 1 && fares in [4,5,6])
+          || (delivered == 2 && fares in [9,10,11])
+          || (delivered == 3 && fares == 15));
+    }
+    function validId(id) {
+      return id.matches('^[a-f0-9-]{36}$');
+    }
     match /users/{uid}/shifts/{shiftId} {
       function validShift() {
         let d = request.resource.data;
-        return shiftId.matches('^[a-f0-9-]{36}
-      allow read, write: if false;
-    }
-  }
-}
-)
+        return validId(shiftId)
           && d.keys().hasAll(['uid','circuit','delivered','fares','createdAt'])
           && d.keys().hasOnly(['uid','circuit','delivered','fares','createdAt'])
           && d.uid == uid && d.circuit in ['sechura','paita','catacaos']
-          && d.delivered is int && d.fares is int
-          && ((d.delivered == 1 && d.fares in [4,5,6])
-            || (d.delivered == 2 && d.fares in [9,10,11])
-            || (d.delivered == 3 && d.fares == 15))
-          && d.createdAt == request.time;
+          && validFare(d.delivered,d.fares) && d.createdAt == request.time;
       }
       allow get, list: if owner(uid);
       allow create: if owner(uid) && validShift();
       allow update, delete: if false;
+    }
+    match /users/{uid}/activity/{activityId} {
+      function validActivity() {
+        let d = request.resource.data;
+        return validId(activityId)
+          && d.keys().hasAll(['uid','kind','circuit','position','coins','delivered','fares','createdAt'])
+          && d.keys().hasOnly(['uid','kind','circuit','position','coins','delivered','fares','createdAt'])
+          && d.uid == uid && d.circuit in ['sechura','paita','catacaos']
+          && d.position is int && d.coins is int && d.delivered is int && d.fares is int
+          && ((d.kind == 'race' && d.position >= 1 && d.position <= 4
+            && d.coins >= 0 && d.coins <= 200 && d.delivered == 0 && d.fares == 0)
+          || (d.kind == 'shift' && d.position == 0 && d.coins == 0 && validFare(d.delivered,d.fares)))
+          && d.createdAt == request.time;
+      }
+      allow get: if owner(uid);
+      allow list: if owner(uid) && request.query.limit <= 100;
+      allow create: if owner(uid) && validActivity();
+      allow update, delete: if false;
+    }
+    match /leaderboards/{circuit}/entries/{entryId} {
+      allow get: if request.auth != null && circuit in ['sechura','paita','catacaos'];
+      allow list: if request.auth != null && circuit in ['sechura','paita','catacaos']
+        && request.query.limit <= 10;
+      allow write: if false;
     }
     match /{document=**} {
       allow read, write: if false;
