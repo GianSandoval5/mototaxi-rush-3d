@@ -12,5 +12,5 @@ test('HTML IDs are unique and referenced DOM IDs exist',async()=>{
  }
 });
 test('Hosting build excludes backend and contains app entrypoints',async()=>{
- const source=await read('scripts/build-hosting.mjs');for(const name of ['index.html','src/','sw.js','manifest.webmanifest','icons/'])assert.ok(source.includes(name));assert.ok(!source.includes('server/'));const pkg=JSON.parse(await read('package.json'));assert.equal(pkg.version,'0.19.0');assert.ok((await read('sw.js')).includes("VERSION='"+pkg.version+"'"));
+ const source=await read('scripts/build-hosting.mjs');for(const name of ['index.html','src/','sw.js','manifest.webmanifest','icons/','privacy.html'])assert.ok(source.includes(name));assert.ok(!source.includes('server/'));const pkg=JSON.parse(await read('package.json'));assert.match(pkg.version,/^1\.0\.0-rc\.\d+$/);assert.ok((await read('sw.js')).includes("VERSION='"+pkg.version+"'"));
 });

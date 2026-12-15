@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.14.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Versión candidata 1.0.0-rc.1 de carreras arcade 3D inspiradas en el norte del Perú. Proyecto creado por Gian Sandoval. Los circuitos son ficticios.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
@@ -85,3 +85,7 @@ El jugador puede consultar las diez solicitudes más recientes y su estado de va
 
 ## v0.19 — Control de calidad inicial
 Se ejecutaron 16 callbacks de pruebas existentes recuperadas de GitHub mediante un arnés JavaScript aislado, 235 aserciones, incluida reproducción de carreras completas en los tres circuitos. No fue posible clonar por falta de red en el entorno local; no equivale a ejecutar npm test. Se corrigieron atajos de teclado en formularios y menú, pausa multijugador (abandona en lugar de congelar), intervalo de escritura final y lecturas redundantes al seleccionar el mismo circuito. Se corrigió orientación de letreros y mensajes de zona de Sechura. Trece comprobaciones nuevas de teclado con DOM simulado. Se añadió prueba de integración estática y checklist de lanzamiento; Node, build real, emulador, dispositivos y operador pendientes. Service worker v0.19. Sin nuevos workflows ni despliegue.
+
+## Candidato v1.0.0-rc.1
+Carreras arcade y práctica, tres circuitos, garaje, pasajeros, experiencia, salas casuales, PWA y validación manual de repeticiones. La versión candidata no equivale a una publicación estable: falta ejecutar las pruebas de Node, emulador, dispositivos y operador. Consulta [la guía de lanzamiento](docs/release-checklist.md) y [privacidad](privacy.html). No hay compras, dinero real, ranking automático, detección de bots ni multijugador autoritativo. Código público; no se modifica la licencia en este cambio. No se han desplegado reglas ni Hosting.
+Se añadieron una página de privacidad, comprobación real del directorio dist y pruebas de reglas con proyecto demo. El aviso y las pruebas requieren revisión/ejecución antes de publicación estable. El responsable debe establecer un canal privado para solicitudes de datos.
