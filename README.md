@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.2 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.3 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. No hay dependencias externas.
@@ -9,13 +9,17 @@ Controles: WASD o flechas; espacio para nitro, P para pausa. También hay botone
 
 ## Arquitectura
 - `src/race.mjs`: simulación determinista, reglas y eventos, sin DOM.
-- `src/renderer.mjs`: renderizado WebGL procedural.
+- `src/renderer.mjs`: renderizado WebGL procedural, modelos y escenarios.
+- `src/world.mjs`: zonas ficticias y seguimiento suavizado de cámara.
 - `src/input.mjs`: teclado y punteros.
 - `src/main.mjs`: ciclo fijo a 60 Hz, HUD y estados de interfaz.
 - `src/style.css`: presentación.
 
 ## Pruebas
-Con Node.js 20 o posterior, ejecutar `npm test` desde la raíz del repositorio. No requiere npm install. Diez escenarios de regresión de la simulación: reinicio, aceleración, freno, dirección, nitro, choque, monedas, victoria, derrota y paso inválido. La validación visual en navegadores reales sigue pendiente (#2).
+Con Node.js 20 o posterior, ejecutar `npm test` desde la raíz del repositorio. No requiere npm install. Doce aserciones de mundo/cámara y diez escenarios de regresión de la simulación: reinicio, aceleración, freno, dirección, nitro, choque, monedas, victoria, derrota y paso inválido. La validación visual en navegadores reales sigue pendiente (#2).
+
+## Circuito v0.3
+Tres zonas consecutivas de 400 m: Barrio San Martín, Centro de Sechura y Camino a la costa. Los nombres son referencias culturales; la geometría y la ruta son imaginarias y no representan un mapa real. Modelo de mototaxi procedural con techo curvo escalonado, cabina, conductor y luces. HUD con barra de nitro y cámara suavizada. No hay modelos GLTF ni texturas fotográficas todavía.
 
 ## Roadmap
 - Evaluar migración gradual a TypeScript y Three.js (#1).
