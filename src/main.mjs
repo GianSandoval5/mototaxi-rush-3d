@@ -1,6 +1,6 @@
 import {getDistrict} from './world.mjs';
 import {createRace} from './race.mjs';
-import {createRenderer} from './renderer.mjs';
+import {createBestRenderer} from './renderer-select.mjs';
 import {createInput} from './input.mjs';
 const $=id=>document.getElementById(id),race=createRace(),s=race.state;
 let mode='menu',last=null,acc=0,toastTime=0;
@@ -17,7 +17,8 @@ function screen(next){mode=next;input.clear();acc=0;last=null;
 }
 const input=createInput({isPlaying:()=>mode==='playing',onToggle:()=>{if(mode==='playing')screen('paused');else if(mode==='paused')screen('playing');},onBlur:()=>{if(mode==='playing')screen('paused');}});
 let renderer;
-try{renderer=createRenderer($('view'));}catch(error){$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
+$('start').disabled=true;
+try{const result=await createBestRenderer($('view'));renderer=result.renderer;$('engine').textContent=result.engine+' · v0.5';$('start').disabled=false;}catch(error){$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
 $('start').onclick=()=>{if(mode!=='paused'){race.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');};
 $('camera').onclick=()=>{if(renderer){renderer.toggleCamera();}};
 window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&!e.repeat&&renderer)renderer.toggleCamera();});
