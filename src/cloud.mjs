@@ -1,7 +1,7 @@
-import {getCircuit,recordId} from './circuits.mjs?v=0.12.0';
-import {normalizePaint} from './garage-catalog.mjs?v=0.12.0';
-import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.12.0';
-import {firebaseConfig} from './firebase-config.mjs?v=0.12.0';
+import {getCircuit,recordId} from './circuits.mjs?v=0.13.0';
+import {normalizePaint} from './garage-catalog.mjs?v=0.13.0';
+import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.13.0';
+import {firebaseConfig} from './firebase-config.mjs?v=0.13.0';
 const CDN='https://www.gstatic.com/firebasejs/12.11.0/';
 export function createCloud(){
  const $=id=>document.getElementById(id),status=$('cloud-status'),account=$('cloud-account'),record=$('cloud-record');
@@ -12,6 +12,15 @@ export function createCloud(){
  function subscribe(fn){listeners.add(fn);fn(user?.uid||null);return ()=>listeners.delete(fn);}
  async function loadGarage(uid){if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');const snap=await F.getDoc(F.doc(db,'users',uid,'garage','settings'));return snap.exists()?normalizePaint(snap.data().paint):null;}
  async function saveGarage(uid,paint){if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');await F.setDoc(F.doc(db,'users',uid,'garage','settings'),{uid,paint:normalizePaint(paint),updatedAt:F.serverTimestamp()});}
+ async function saveShift(uid,id,circuit,result){
+   const label=document.getElementById('shift-status');
+   if(!uid||user?.uid!==uid){label.textContent='Turno guardado localmente';return;}
+   try{
+     const ref=F.doc(db,'users',uid,'shifts',id);
+     await F.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{uid,circuit,delivered:result.delivered,fares:result.fares,createdAt:F.serverTimestamp()});});
+     if(user?.uid===uid)label.textContent='Turno guardado en tu cuenta';
+   }catch{if(user?.uid===uid)label.textContent='Turno local; no se pudo guardar en nube';}
+ }
  function say(message){status.textContent=message;}
  function controls(){google.disabled=!ready||busy||!!(user&&!user.isAnonymous);guest.disabled=!ready||busy||!!user;logout.disabled=!ready||busy||!user;retry.disabled=!ready||busy||syncing||!user;}
  function showRecord(r){record.textContent=r?'Récord en nube: '+r.bestTime.toFixed(1)+' s · S/ '+r.bestCoins+' · '+r.bestPosition+'º':'Sin récord en la nube';}
@@ -61,5 +70,5 @@ export function createCloud(){
    setPending(owner,circuit,mergeRecords(pending(owner,circuit),r));void sync();
  }
  void init();
- return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
+ return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
 }

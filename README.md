@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.12.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.13.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
@@ -61,3 +61,6 @@ Mototaxis procedurales con brazos, espejos, faro y ruedas con radios animados; o
 
 ## v0.12 — Circuitos y menú
 Tres variantes ficticias de 1200 m: Sechura, Paita y Catacaos, con curvas, tráfico, nombres de zonas y luz/cielo distintos, y geometrías urbanas compartidas. Práctica con los mismos rivales sin registrar resultados. Récords privados por UID y circuito; el documento histórico de Sechura y su clave local se conservan. Las reglas permiten exclusivamente los tres IDs. WebGL de respaldo conserva ruta recta. Ocho aserciones de catálogo aprobadas en JavaScript aislado. Pruebas gráficas, Node y emulador pendientes. Despliegue aplazado hasta el final.
+
+## v0.13 — Modo pasajeros
+Tres viajes por turno (tarifas virtuales S/ 4, 5 y 6). Detenerse o bajar de 9 km/h en la zona marcada del carril indicado; pasar de largo pierde el viaje. Sin rivales ni monedas de carrera. Marcador de parada en el mapa y en 3D. Al finalizar el turno, los viajes completados se guardan localmente por UID y, si hay sesión activa del mismo UID, en `users/{uid}/shifts/{shiftId}` con reglas de creación privada e inmutable. No hay saldo canjeable, compras ni economía validada por servidor; los datos son declarados por cliente. No hay reintento automático de turnos fallidos en nube. 14 aserciones de lógica de pasajeros pasaron en JS aislado. Pruebas reales y despliegue de reglas/Hosting pendientes.
