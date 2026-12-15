@@ -1,8 +1,9 @@
-import {getCircuit} from './circuits.mjs?v=0.12.0';
-import {vehicleMotion,pedestrianMotion,streetDetails} from './visual-motion.mjs?v=0.12.0';
-import {createCourse} from './course.mjs?v=0.12.0';
+import {currentStop} from './passengers.mjs?v=0.13.0';
+import {getCircuit} from './circuits.mjs?v=0.13.0';
+import {vehicleMotion,pedestrianMotion,streetDetails} from './visual-motion.mjs?v=0.13.0';
+import {createCourse} from './course.mjs?v=0.13.0';
 // Three.js renderer, independent from race simulation.
-import {getDistrict} from './world.mjs?v=0.12.0';
+import {getDistrict} from './world.mjs?v=0.13.0';
 export function createThreeRenderer(T,canvas){
   const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -103,6 +104,8 @@ export function createThreeRenderer(T,canvas){
   const playerPaint=paints[0].clone();const player=taxi(playerPaint);scene.add(player);
   const finish=new T.Group();for(let row=0;row<2;row++)for(let col=0;col<12;col++)box(finish,(row+col)%2?M.rubber:M.trim,col-5.5,.012,row*.5,1,.018,.5);scene.add(finish);
   const trafficModels=[],tokenModels=[],rivalModels=[];
+  const stopMarker=new T.Group();const stopMat=new T.MeshStandardMaterial({color:0x40e9d1,emissive:0x0c8270,transparent:true,opacity:.65});const ring=new T.Mesh(new T.TorusGeometry(1.05,.085,8,32),stopMat);ring.rotation.x=-Math.PI/2;stopMarker.add(ring);const sign=new T.Mesh(new T.OctahedronGeometry(.30),stopMat);sign.position.y=2.2;stopMarker.add(sign);scene.add(stopMarker);
+  const waitingPassenger=walker(scene,0,0,7);const rider=new T.Group();mesh(rider,ball,M.shirt,0,1.14,.38,.23,.26,.14);mesh(rider,ball,M.skin,0,1.55,.38,.12,.15,.12);player.userData.body.add(rider);rider.visible=false;waitingPassenger.visible=false;
   function animateVehicle(g,d,speed,steer=0){const m=vehicleMotion(d,speed,steer);for(const w of g.userData.wheels||[])w.rotation.z=-m.wheel;if(g.userData.body){g.userData.body.position.y=m.bob;g.userData.body.rotation.z=m.lean;}}
   const ground=box(scene,M.sand,0,-.14,-57,260,.24,260);
   function tree(g,x,z){
@@ -176,6 +179,9 @@ export function createThreeRenderer(T,canvas){
     camX+=(state.x-camX)*lerp;steer+=((Number(keys.has('right'))-Number(keys.has('left')))*-.16-steer)*lerp;
     player.position.x=state.x;player.rotation.y=steer;animateVehicle(player,state.distance,state.speed,steer);
     player.visible=state.inv<=0||Math.floor(state.inv*8)%2===0;
+    const stop=currentStop(state.jobs||[]);stopMarker.visible=!!stop&&Math.abs(stop.distance-state.distance)<130;if(stopMarker.visible)place(stopMarker,state.distance,stop.distance,stop.lane,.05);waitingPassenger.visible=stopMarker.visible&&stop.kind==='pickup';if(waitingPassenger.visible)place(waitingPassenger,state.distance,stop.distance,Math.sign(stop.lane)*6.65,.14);rider.visible=!!state.jobs?.some(j=>j.status==='aboard');
+    for(let i=state.rivals.length;i<rivalModels.length;i++)rivalModels[i].visible=false;
+    for(let i=state.tokens.length;i<tokenModels.length;i++)tokenModels[i].visible=false;
     state.rivals.forEach((r,i)=>{let g=rivalModels[i];if(!g){g=taxi(paints[r.color]);scene.add(g);rivalModels[i]=g;}const z=state.distance-r.distance;g.visible=z<9&&z>-145;place(g,state.distance,r.distance,r.x);if(g.visible)animateVehicle(g,r.distance,r.speed);});
     state.traffic.forEach((t,i)=>{let g=trafficModels[i];if(!g){g=t.moto?taxi(paints[t.color]):car(paints[t.color]);scene.add(g);trafficModels[i]=g;}const z=state.distance-t.z;g.visible=z<9&&z>-150;place(g,state.distance,t.z,t.x);if(g.visible)animateVehicle(g,t.z,t.v||10);});
     state.tokens.forEach((t,i)=>{let g=tokenModels[i];if(!g){g=new T.Mesh(coinGeo,M.gold);g.rotation.x=Math.PI/2;scene.add(g);tokenModels[i]=g;}const z=state.distance-t.z;g.visible=!t.taken&&z<4&&z>-100;place(g,state.distance,t.z,t.x,.9);g.rotation.y=performance.now()*.003;});

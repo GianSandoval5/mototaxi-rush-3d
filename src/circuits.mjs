@@ -58,4 +58,4 @@ export const CIRCUITS=[
   }
 ];
 export function getCircuit(id){return CIRCUITS.find(c=>c.id===id)||CIRCUITS[0];}
-export function recordId(circuit,mode){return mode==='practice'?null:getCircuit(circuit).id;}
+export function recordId(circuit,mode){return mode!=='race'?null:getCircuit(circuit).id;}

@@ -1,6 +1,7 @@
-import {getCircuit} from './circuits.mjs?v=0.12.0';
-import {createCourse} from './course.mjs?v=0.12.0';
-import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.12.0';
+import {currentStop} from './passengers.mjs?v=0.13.0';
+import {getCircuit} from './circuits.mjs?v=0.13.0';
+import {createCourse} from './course.mjs?v=0.13.0';
+import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.13.0';
 export function createRaceHud(){
  const $=id=>document.getElementById(id),rank=$('rank-card'),notice=$('zone-notice'),trend=$('rank-trend');
  const markers=['player','rival-0','rival-1','rival-2'].map(id=>$('map-'+id));
@@ -10,7 +11,8 @@ export function createRaceHud(){
  let previousPosition=1,previousDistance=0,trendUntil=0,noticeUntil=0,lastPaint=-Infinity;
  function reset(){previousPosition=1;previousDistance=0;trendUntil=0;noticeUntil=0;lastPaint=-Infinity;trend.textContent='';notice.classList.remove('visible');}
  function update(s){
-   const elapsed=s.elapsed,p=courseProgress(s.distance);
+   const elapsed=s.elapsed,p=courseProgress(s.distance);const working=s.mode==='passengers';rank.hidden=working;for(let i=1;i<markers.length;i++)markers[i].style.display=working?'none':'';
+   const stop=currentStop(s.jobs||[]),dot=$('map-stop');dot.style.display=working&&stop?'':'none';if(working&&stop){const pt=curved?course.map(stop.distance,stop.lane):{x:50+stop.lane*5,y:92-courseProgress(stop.distance).percent*.84};dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);}
    if(s.distance<previousDistance||elapsed<lastPaint)reset();
    const direction=positionTrend(previousPosition,s.position);
    if(direction!=='same'){trend.textContent=direction==='up'?'↑ SUBIENDO':'↓ BAJANDO';trend.dataset.direction=direction;trendUntil=elapsed+2.5;}

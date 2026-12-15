@@ -35,6 +35,28 @@ service cloud.firestore {
       allow create, update: if owner(uid) && validGarage();
       allow list, delete: if false;
     }
+    match /users/{uid}/shifts/{shiftId} {
+      function validShift() {
+        let d = request.resource.data;
+        return shiftId.matches('^[a-f0-9-]{36}
+      allow read, write: if false;
+    }
+  }
+}
+)
+          && d.keys().hasAll(['uid','circuit','delivered','fares','createdAt'])
+          && d.keys().hasOnly(['uid','circuit','delivered','fares','createdAt'])
+          && d.uid == uid && d.circuit in ['sechura','paita','catacaos']
+          && d.delivered is int && d.fares is int
+          && ((d.delivered == 1 && d.fares in [4,5,6])
+            || (d.delivered == 2 && d.fares in [9,10,11])
+            || (d.delivered == 3 && d.fares == 15))
+          && d.createdAt == request.time;
+      }
+      allow get, list: if owner(uid);
+      allow create: if owner(uid) && validShift();
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

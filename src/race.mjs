@@ -1,14 +1,15 @@
-import {getCircuit} from './circuits.mjs?v=0.12.0';
-import {createRivals,advanceRivals,racePosition} from './race-features.mjs?v=0.12.0';
+import {createJobs,currentStop,advanceJobs,shiftResult} from './passengers.mjs?v=0.13.0';
+import {getCircuit} from './circuits.mjs?v=0.13.0';
+import {createRivals,advanceRivals,racePosition} from './race-features.mjs?v=0.13.0';
 export function createRace() {
   const finish=1200, lanes=[-3.6,0,3.6], clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const s={}; 
   function reset(circuit='sechura',mode='race'){
     const track=getCircuit(circuit);
     let seed=track.seed;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
-    Object.assign(s,{distance:0,x:0,speed:0,health:100,coins:0,nitro:100,inv:0,status:'playing',traffic:[],tokens:[],rivals:createRivals(),elapsed:0,position:1,circuit:track.id,mode});
+    Object.assign(s,{distance:0,x:0,speed:0,health:100,coins:0,nitro:100,inv:0,status:'playing',traffic:[],tokens:[],rivals:mode==='passengers'?[]:createRivals(),jobs:mode==='passengers'?createJobs():[],elapsed:0,position:1,circuit:track.id,mode});
     for(let i=0;i<36;i++)s.traffic.push({z:48+i*37+rng()*12,x:lanes[Math.floor(rng()*3)],v:5+rng()*8,moto:i%3===0,color:i%4,hit:false});
-    for(let i=0;i<40;i++)s.tokens.push({z:26+i*30,x:lanes[Math.floor(rng()*3)],taken:false});
+    for(let i=0;i<(mode==='passengers'?0:40);i++)s.tokens.push({z:26+i*30,x:lanes[Math.floor(rng()*3)],taken:false});
   }
   function step(dt,keys=new Set()){
     if(s.status!=='playing'||!Number.isFinite(dt)||dt<=0)return [];
@@ -24,6 +25,7 @@ export function createRace() {
       if(Math.abs(t.z-s.distance)<1.8&&Math.abs(t.x-s.x)<1.55){s.health=Math.max(0,s.health-25);s.speed*=.45;s.inv=1.6;t.hit=true;events.push('collision');}
     }
     for(const t of s.tokens){if(!t.taken&&Math.abs(t.z-s.distance)<1.8&&Math.abs(t.x-s.x)<1.2){t.taken=true;s.coins+=5;events.push('coin');}}
+    if(s.mode==='passengers'){events.push(...advanceJobs(s.jobs,s.distance,s.x,s.speed));s.coins=shiftResult(s.jobs).fares;}
     if(s.health<=0)s.status='lost';else if(s.distance>=finish)s.status='won';
     s.position=racePosition(s.rivals,s.distance,s.status==='won'?s.elapsed:null);
     return events;
