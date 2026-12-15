@@ -34,11 +34,12 @@ export function createProgress(cloud){
  }
  cloud.subscribe(next=>{generation++;uid=next;busy=false;load(uid);render();$('progress-status').textContent=uid?'Sincroniza para recuperar el progreso de tu cuenta':'Progreso local de invitado';});
  $('progress-sync').onclick=()=>void sync();
- return {complete,setEnabled(v){enabled=v;render();if(v&&uid&&pending.size)void sync();}};
+ return {complete,setEnabled(v){enabled=v;render();}};
 }
 export function createLeaderboard(cloud){
  const $=id=>document.getElementById(id);let generation=0;
  cloud.subscribe(()=>{generation++;$('leaderboard-list').replaceChildren();$('leaderboard-status').textContent='Consulta las marcas verificadas cuando estén disponibles.';});
+ $('leaderboard-circuit').onchange=()=>{generation++;$('leaderboard-list').replaceChildren();$('leaderboard-status').textContent='Consulta las marcas de este circuito.';};
  $('leaderboard-load').onclick=async()=>{
    const token=++generation,track=$('leaderboard-circuit').value,button=$('leaderboard-load');button.disabled=true;$('leaderboard-list').replaceChildren();$('leaderboard-status').textContent='Consultando…';
    try{const rows=await cloud.loadLeaderboard(track);if(token!==generation)return;
