@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Mototaxi Rush 3D",
+  "short_name": "Mototaxi Rush",
+  "description": "Carreras de mototaxi inspiradas en el norte del Perú",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#14232e",
+  "theme_color": "#14232e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

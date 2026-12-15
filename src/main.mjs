@@ -1,19 +1,21 @@
-import {createMultiplayer} from './multiplayer.mjs?v=0.15.0';
-import {createProgress,createLeaderboard} from './progress.mjs?v=0.15.0';
-import {createJobs,currentStop,advanceJobs,shiftResult} from './passengers.mjs?v=0.15.0';
-import {CIRCUITS,getCircuit,recordId} from './circuits.mjs?v=0.15.0';
-import {createGarage} from './garage.mjs?v=0.15.0';
-import {storageKey,paintHex} from './garage-catalog.mjs?v=0.15.0';
-import {createCloud} from './cloud.mjs?v=0.15.0';
-import {createRaceHud} from './race-hud.mjs?v=0.15.0';
-import {createAudio} from './audio.mjs?v=0.15.0';
-import {recordResult} from './race-features.mjs?v=0.15.0';
-import {getDistrict} from './world.mjs?v=0.15.0';
-import {createRace} from './race.mjs?v=0.15.0';
-import {createBestRenderer} from './renderer-select.mjs?v=0.15.0';
-import {createInput} from './input.mjs?v=0.15.0';
+import {createPwa} from './pwa.mjs?v=0.16.0';
+import {createMultiplayer} from './multiplayer.mjs?v=0.16.0';
+import {createProgress,createLeaderboard} from './progress.mjs?v=0.16.0';
+import {createJobs,currentStop,advanceJobs,shiftResult} from './passengers.mjs?v=0.16.0';
+import {CIRCUITS,getCircuit,recordId} from './circuits.mjs?v=0.16.0';
+import {createGarage} from './garage.mjs?v=0.16.0';
+import {storageKey,paintHex} from './garage-catalog.mjs?v=0.16.0';
+import {createCloud} from './cloud.mjs?v=0.16.0';
+import {createRaceHud} from './race-hud.mjs?v=0.16.0';
+import {createAudio} from './audio.mjs?v=0.16.0';
+import {recordResult} from './race-features.mjs?v=0.16.0';
+import {getDistrict} from './world.mjs?v=0.16.0';
+import {createRace} from './race.mjs?v=0.16.0';
+import {createBestRenderer} from './renderer-select.mjs?v=0.16.0';
+import {createInput} from './input.mjs?v=0.16.0';
 const $=id=>document.getElementById(id),race=createRace(),s=race.state;
 let mode='menu',last=null,acc=0,toastTime=0;
+createPwa(()=>mode==='menu'||mode==='won'||mode==='lost');
 const fixed=1/60,audio=createAudio(),raceHud=createRaceHud(),cloud=createCloud();
 const progress=createProgress(cloud);createLeaderboard(cloud);
 let activityId=null;
@@ -45,7 +47,7 @@ circuitSelect.onchange=updateSelection;modeSelect.onchange=updateSelection;updat
 $('menu-back').onclick=()=>{if(mode==='playing')return;if(mode==='paused'&&!window.confirm('¿Abandonar esta carrera?'))return;multiplayer.close();updateSelection();race.reset(selectedCircuit,selectedMode);renderer?.setCircuit(selectedCircuit);raceHud.setCircuit(selectedCircuit);raceHud.reset();$('headline').textContent='MOTOTAXI RUSH 3D';$('description').textContent='Selecciona tu circuito y modalidad.';$('start').textContent='Iniciar carrera';screen('menu');hud();};
 const garage=createGarage(cloud,paint=>{if(renderer&&mode!=='playing'&&mode!=='paused')renderer.setPlayerPaint(paintHex(paint));});
 $('start').disabled=true;
-try{const result=await createBestRenderer($('view'));renderer=result.renderer;renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.setCurved(result.engine==='Three.js');$('engine').textContent=result.engine+' · v0.15.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.15.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
+try{const result=await createBestRenderer($('view'));renderer=result.renderer;renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.setCurved(result.engine==='Three.js');$('engine').textContent=result.engine+' · v0.16.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.16.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
 function beginRace(online=false){if(!online&&s.mode==='multiplayer'&&mode!=='paused'&&mode!=='menu'){$('menu-back').click();return;}if(!online&&mode!=='paused'){multiplayer.close();updateSelection();}try{audio.unlock();}catch(error){console.warn('Audio no disponible',error);}if(mode!=='paused'){race.reset(selectedCircuit,selectedMode);renderer.setCircuit(selectedCircuit);raceHud.setCircuit(selectedCircuit);cloud.setCircuit(selectedCircuit);raceOwner=cloud.currentUid();shiftNotice++;activityId=(globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return (c==='x'?r:(r&3)|8).toString(16);}));shiftId=selectedMode==='passengers'?activityId:null;$('shift-status').textContent='';renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');}
 $('start').onclick=()=>beginRace();
 $('sound').onclick=()=>{try{audio.unlock();const muted=audio.toggle();$('sound').textContent=muted?'🔇':'♪';$('sound').setAttribute('aria-pressed',String(!muted));}catch(error){console.warn(error);}};
@@ -65,6 +67,6 @@ function frame(now){
     toastTime=Math.max(0,toastTime-dt);if(!toastTime)$('toast').style.opacity=0;hud();
   }
   audio.update(s.speed,input.keys.has('gas'),mode==='playing');
-  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.15.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
+  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.16.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
 }
 hud();if(renderer)requestAnimationFrame(frame);
