@@ -1,0 +1,35 @@
+import {createRace} from './race.mjs';
+import {createRenderer} from './renderer.mjs';
+import {createInput} from './input.mjs';
+const $=id=>document.getElementById(id),race=createRace(),s=race.state;
+let mode='menu',last=null,acc=0,toastTime=0;
+const fixed=1/60;
+function hud(){
+  $('speed').textContent=Math.round(s.speed*3.6);$('distance').textContent=Math.floor(s.distance);$('coins').textContent=s.coins;
+  $('health').style.width=s.health+'%';$('health').style.background=s.health<35?'#f45e49':'#eab04a';
+}
+function toast(message){$('toast').textContent=message;$('toast').style.opacity=1;toastTime=1.3;}
+function screen(next){mode=next;input.clear();acc=0;last=null;
+  $('overlay').classList.toggle('hidden',mode==='playing');
+  if(mode==='paused'){$('headline').textContent='PAUSA';$('description').textContent='Tu carrera está en pausa.';$('start').textContent='Continuar';}
+  if(mode==='won'||mode==='lost'){$('headline').textContent=mode==='won'?'¡META!':'FIN DE CARRERA';$('description').textContent='Distancia: '+Math.floor(s.distance)+' m · Soles: '+s.coins+' · Integridad: '+s.health+'%';$('start').textContent='Volver a correr';}
+}
+const input=createInput({isPlaying:()=>mode==='playing',onToggle:()=>{if(mode==='playing')screen('paused');else if(mode==='paused')screen('playing');},onBlur:()=>{if(mode==='playing')screen('paused');}});
+let renderer;
+try{renderer=createRenderer($('view'));}catch(error){$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
+$('start').onclick=()=>{if(mode!=='paused'){race.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');};
+$('pause').onclick=()=>{if(mode==='playing')screen('paused');};
+function frame(now){
+  const dt=last===null?0:Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+  if(mode==='playing'){
+    acc+=dt;
+    while(acc>=fixed&&mode==='playing'){
+      acc-=fixed;
+      for(const event of race.step(fixed,input.keys))toast(event==='collision'?'¡Choque! −25%':'+ S/ 5');
+      if(s.status!=='playing')screen(s.status);
+    }
+    toastTime=Math.max(0,toastTime-dt);if(!toastTime)$('toast').style.opacity=0;hud();
+  }
+  renderer.render(s,input.keys);requestAnimationFrame(frame);
+}
+hud();if(renderer)requestAnimationFrame(frame);
