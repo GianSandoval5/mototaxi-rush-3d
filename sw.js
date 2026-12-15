@@ -1,4 +1,4 @@
-const VERSION='0.16.0';
+const VERSION='0.17.0';
 const SCOPE=self.registration.scope;
 const PREFIX='mototaxi-rush-shell-'+SCOPE+'-';
 const CACHE=PREFIX+VERSION;
@@ -33,7 +33,8 @@ const PATHS=[
   "src/three-renderer.mjs",
   "src/visual-motion.mjs",
   "src/world.mjs",
-  "src/pwa.mjs"
+  "src/pwa.mjs",
+  "src/graphics-quality.mjs"
 ];
 const THREE='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 function appAsset(url,scope,paths){
