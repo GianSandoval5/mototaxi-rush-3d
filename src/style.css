@@ -35,3 +35,5 @@
 #toast{top:42%}
 @media(max-width:600px){#race-info{gap:5px}#rank-card{min-width:62px;padding:5px 7px}#rank-card strong{font-size:32px}#map-card{width:64px;padding:3px}#map-card svg{height:60px}.route-labels{font-size:8px}#route-card{padding:7px}#hud{gap:7px}#rank-card small{font-size:8px}}
 @media(max-height:440px) and (orientation:landscape){#race-info{max-width:355px}#map-card svg{height:45px}#zone-notice{position:absolute;top:30%;left:50%;transform:translateX(-50%)}#zone-notice.visible{transform:translateX(-50%)}#hud{gap:4px}.meter{margin-top:4px}}
+
+@media(min-height:600px){#map-card{width:92px}#map-card svg{height:88px}}

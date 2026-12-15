@@ -1,7 +1,10 @@
-import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.7.0';
+import {createCourse} from './course.mjs?v=0.8.0';
+import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.8.0';
 export function createRaceHud(){
  const $=id=>document.getElementById(id),rank=$('rank-card'),notice=$('zone-notice'),trend=$('rank-trend');
  const markers=['player','rival-0','rival-1','rival-2'].map(id=>$('map-'+id));
+ const course=createCourse();let curved=false;
+ function setCurved(value){curved=value;const road=$('map-road'),center=$('map-center');const d=curved?Array.from({length:121},(_,i)=>{const p=course.map(i*10);return (i?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2);}).join(' '):'M50 92 L50 8';road.setAttribute('d',d);center.setAttribute('d',d);road.setAttribute('stroke-width',curved?'10':'48');$('map-dividers').style.display=curved?'none':'';const finish=curved?course.map(1200):{x:50,y:8};$('map-finish').setAttribute('d','M'+(finish.x-5)+' '+finish.y+' h10');lastPaint=-Infinity;}
  let previousPosition=1,previousDistance=0,trendUntil=0,noticeUntil=0,lastPaint=-Infinity;
  function reset(){previousPosition=1;previousDistance=0;trendUntil=0;noticeUntil=0;lastPaint=-Infinity;trend.textContent='';notice.classList.remove('visible');}
  function update(s){
@@ -19,8 +22,9 @@ export function createRaceHud(){
    $('route-fill').style.width=p.percent+'%';
    if(elapsed-lastPaint<.08&&s.status==='playing')return;
    lastPaint=elapsed;
-   for(const [i,m] of mapMarkers(s).entries()){markers[i].setAttribute('cx',String(m.x));markers[i].setAttribute('cy',String(m.y));}
+   const positions=curved?[{distance:s.distance,x:s.x},...s.rivals].map(r=>course.map(r.distance,r.x)):mapMarkers(s);
+   for(const [i,m] of positions.entries()){markers[i].setAttribute('cx',String(m.x));markers[i].setAttribute('cy',String(m.y));}
    $('map-zone').textContent=['BARRIO','CENTRO','COSTA'][p.zone];
  }
- return {reset,update};
+ return {reset,update,setCurved};
 }

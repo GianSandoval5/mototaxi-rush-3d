@@ -1,10 +1,10 @@
-import {createRaceHud} from './race-hud.mjs?v=0.7.0';
-import {createAudio} from './audio.mjs?v=0.7.0';
-import {recordResult} from './race-features.mjs?v=0.7.0';
-import {getDistrict} from './world.mjs?v=0.7.0';
-import {createRace} from './race.mjs?v=0.7.0';
-import {createBestRenderer} from './renderer-select.mjs?v=0.7.0';
-import {createInput} from './input.mjs?v=0.7.0';
+import {createRaceHud} from './race-hud.mjs?v=0.8.0';
+import {createAudio} from './audio.mjs?v=0.8.0';
+import {recordResult} from './race-features.mjs?v=0.8.0';
+import {getDistrict} from './world.mjs?v=0.8.0';
+import {createRace} from './race.mjs?v=0.8.0';
+import {createBestRenderer} from './renderer-select.mjs?v=0.8.0';
+import {createInput} from './input.mjs?v=0.8.0';
 const $=id=>document.getElementById(id),race=createRace(),s=race.state;
 let mode='menu',last=null,acc=0,toastTime=0;
 const fixed=1/60,audio=createAudio(),raceHud=createRaceHud();
@@ -24,7 +24,7 @@ function screen(next){mode=next;audio.update(0,false,false);input.clear();acc=0;
 const input=createInput({isPlaying:()=>mode==='playing',onToggle:()=>{if(mode==='playing')screen('paused');else if(mode==='paused')screen('playing');},onBlur:()=>{if(mode==='playing')screen('paused');}});
 let renderer;
 $('start').disabled=true;
-try{const result=await createBestRenderer($('view'));renderer=result.renderer;$('engine').textContent=result.engine+' · v0.7.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.7.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
+try{const result=await createBestRenderer($('view'));renderer=result.renderer;raceHud.setCurved(result.engine==='Three.js');$('engine').textContent=result.engine+' · v0.8.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.8.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
 $('start').onclick=()=>{try{audio.unlock();}catch(error){console.warn('Audio no disponible',error);}if(mode!=='paused'){race.reset();raceHud.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');};
 $('sound').onclick=()=>{try{audio.unlock();const muted=audio.toggle();$('sound').textContent=muted?'🔇':'♪';$('sound').setAttribute('aria-pressed',String(!muted));}catch(error){console.warn(error);}};
 $('camera').onclick=()=>{if(renderer){renderer.toggleCamera();}};
@@ -42,6 +42,6 @@ function frame(now){
     toastTime=Math.max(0,toastTime-dt);if(!toastTime)$('toast').style.opacity=0;hud();
   }
   audio.update(s.speed,input.keys.has('gas'),mode==='playing');
-  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.7.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
+  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.8.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
 }
 hud();if(renderer)requestAnimationFrame(frame);
