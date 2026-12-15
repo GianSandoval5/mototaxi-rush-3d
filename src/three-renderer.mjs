@@ -30,7 +30,7 @@ export function createThreeRenderer(T,canvas){
   function archGeometry(){
     const vertices=[],indices=[],n=24;
     for(let i=0;i<=n;i++){const a=Math.PI*i/n;for(const z of [-.93,.93])vertices.push(.89*Math.cos(a),1.46+.45*Math.sin(a),z);}
-    for(let i=0;i<n;i++){const a=2*i;indices.push(a,a+2,a+1,a+1,a+2,a+3);}
+    for(let i=0;i<n;i++){const a=2*i;indices.push(a,a+1,a+2,a+1,a+3,a+2);}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;
   }
   const canopy=archGeometry();const roofMaterial=M.canvas.clone();roofMaterial.side=T.DoubleSide;
@@ -72,6 +72,7 @@ export function createThreeRenderer(T,canvas){
   }
   function car(paint){const g=new T.Group();box(g,paint,0,.62,0,1.85,.67,3.3,true);mesh(g,ball,M.glass,0,1.05,.08,.79,.60,1.12,true);for(const x of [-.93,.93])for(const z of [-1.06,1.06])wheel(g,x,z);for(const x of [-.65,.65])box(g,M.redlight,x,.70,1.67,.38,.13,.055);return g;}
   const player=taxi(paints[0]);scene.add(player);
+  const finish=new T.Group();for(let row=0;row<2;row++)for(let col=0;col<12;col++)box(finish,(row+col)%2?M.rubber:M.trim,col-5.5,.012,row*.5,1,.018,.5);scene.add(finish);
   const trafficModels=[],tokenModels=[];
   const ground=box(scene,M.sand,0,-.14,-57,120,.24,150);
   function tree(g,x,z){
@@ -119,7 +120,7 @@ export function createThreeRenderer(T,canvas){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
     const size=gl.getSize(new T.Vector2());if(size.x!==w||size.y!==h){gl.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
     if(state.distance<prior){camX=0;steer=0;}prior=state.distance;
-    syncChunks(state.distance);
+    syncChunks(state.distance);finish.position.z=state.distance-1200;finish.visible=state.distance>=1040;
     const district=getDistrict(state.distance);scene.fog.color.setRGB(...district.fog,T.SRGBColorSpace);
     scene.background.setHex(district.id==='costa'?0x8cc8e7:0x9acbe6);
     const lerp=1-Math.exp(-7*Math.min(.1,Math.max(0,dt)));
