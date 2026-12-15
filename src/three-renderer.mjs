@@ -1,5 +1,5 @@
 // Three.js renderer, independent from race simulation.
-import {getDistrict} from './world.mjs';
+import {getDistrict} from './world.mjs?v=0.5.1';
 export function createThreeRenderer(T,canvas){
   const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));

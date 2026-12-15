@@ -6,3 +6,6 @@
 #view{background:radial-gradient(ellipse at 18% 12%,rgba(255,235,176,.6),transparent 22%),linear-gradient(180deg,#4794bf 0%,#86bdd6 25%,#c9dce0 58%,#e4d7b9 100%)}
 #camera{pointer-events:auto;border:1px solid #ffffff70;color:white;background:#15252ba8;border-radius:12px;min-width:42px;height:38px;font-size:22px;cursor:pointer}
 @media(max-width:600px){#hud{padding:10px 10px max(10px,env(safe-area-inset-bottom))}.stat{min-width:48px;padding:5px 6px}.stat small{font-size:9px}.brand{font-size:19px}.touch button{min-width:48px}.stats{max-width:230px}#camera,#pause{min-width:35px;height:32px}.sub{font-size:9px}}
+
+/* iOS: no sticky :active state; highlight only reconciled input. */
+.touch button:active{background:#15252ba8;color:white}.touch button.held,.touch button.held:active{background:#e79936;color:#161e25}.touch,.touch button{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.panel button:disabled{opacity:.55;cursor:wait}
