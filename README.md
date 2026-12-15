@@ -1,9 +1,9 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.4 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.5 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
-Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. No hay dependencias externas.
+Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
 
 Controles: WASD o flechas; espacio para nitro, P para pausa y C para cambiar de cámara. También hay botones táctiles. Meta: 1200 m, evitando tráfico y recogiendo soles virtuales.
 
@@ -23,6 +23,9 @@ Tres zonas consecutivas de 400 m: Barrio San Martín, Centro de Sechura y Camino
 
 ## Mejoras v0.4
 Materiales procedurales de asfalto, estuco y pavimento; iluminación direccional y ambiental, reflejos aproximados en metal y pintura, sombras suaves de contacto bajo vehículos y cielo en degradado. Dos cámaras en tercera persona (centrada y lateral). Sin texturas fotográficas ni modelos GLTF todavía. El botón de cámara también funciona en pantallas táctiles. Validación visual en dispositivos reales pendiente.
+
+## Motor v0.5
+Three.js con perspectiva real, materiales PBR aproximados, sombras dinámicas, modelos originales procedurales de mototaxi con techo curvo, ruedas toroidales y carrocería biselada, edificios con ventanas en relieve y palmeras. El motor anterior queda como respaldo. La etiqueta del HUD identifica el motor activo. No son modelos fotorealistas ni GLTF. No se ha verificado todavía en navegador real.
 
 ## Roadmap
 - Evaluar migración gradual a TypeScript y Three.js (#1).
