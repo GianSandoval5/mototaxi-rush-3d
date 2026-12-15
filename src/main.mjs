@@ -1,25 +1,30 @@
-import {normalizeQuality,speedEffect,qualityStep} from './graphics-quality.mjs?v=0.17.0';
-import {createPwa} from './pwa.mjs?v=0.17.0';
-import {createMultiplayer} from './multiplayer.mjs?v=0.17.0';
-import {createProgress,createLeaderboard} from './progress.mjs?v=0.17.0';
-import {createJobs,currentStop,advanceJobs,shiftResult} from './passengers.mjs?v=0.17.0';
-import {CIRCUITS,getCircuit,recordId} from './circuits.mjs?v=0.17.0';
-import {createGarage} from './garage.mjs?v=0.17.0';
-import {storageKey,paintHex} from './garage-catalog.mjs?v=0.17.0';
-import {createCloud} from './cloud.mjs?v=0.17.0';
-import {createRaceHud} from './race-hud.mjs?v=0.17.0';
-import {createAudio} from './audio.mjs?v=0.17.0';
-import {recordResult} from './race-features.mjs?v=0.17.0';
-import {getDistrict} from './world.mjs?v=0.17.0';
-import {createRace} from './race.mjs?v=0.17.0';
-import {createBestRenderer} from './renderer-select.mjs?v=0.17.0';
-import {createInput} from './input.mjs?v=0.17.0';
+import {encodeInput,MAX_TICKS,REPLAY_VERSION,validReplay} from './replay.mjs?v=0.18.0';
+import {normalizeQuality,speedEffect,qualityStep} from './graphics-quality.mjs?v=0.18.0';
+import {createPwa} from './pwa.mjs?v=0.18.0';
+import {createMultiplayer} from './multiplayer.mjs?v=0.18.0';
+import {createProgress,createLeaderboard} from './progress.mjs?v=0.18.0';
+import {createJobs,currentStop,advanceJobs,shiftResult} from './passengers.mjs?v=0.18.0';
+import {CIRCUITS,getCircuit,recordId} from './circuits.mjs?v=0.18.0';
+import {createGarage} from './garage.mjs?v=0.18.0';
+import {storageKey,paintHex} from './garage-catalog.mjs?v=0.18.0';
+import {createCloud} from './cloud.mjs?v=0.18.0';
+import {createRaceHud} from './race-hud.mjs?v=0.18.0';
+import {createAudio} from './audio.mjs?v=0.18.0';
+import {recordResult} from './race-features.mjs?v=0.18.0';
+import {getDistrict} from './world.mjs?v=0.18.0';
+import {createRace} from './race.mjs?v=0.18.0';
+import {createBestRenderer} from './renderer-select.mjs?v=0.18.0';
+import {createInput} from './input.mjs?v=0.18.0';
 const $=id=>document.getElementById(id),race=createRace(),s=race.state;
 let mode='menu',last=null,acc=0,toastTime=0;
 createPwa(()=>mode==='menu'||mode==='won'||mode==='lost');
 const fixed=1/60,audio=createAudio(),raceHud=createRaceHud(),cloud=createCloud();
 const progress=createProgress(cloud);createLeaderboard(cloud);
-let activityId=null;
+let activityId=null,replayTrace=null,replayCandidate=null,replayGeneration=0;
+const replayButton=$('replay-submit'),replayStatus=$('replay-status');
+function clearReplay(){replayGeneration++;replayCandidate=null;replayTrace=null;replayButton.disabled=true;replayStatus.textContent='Completa una carrera arcade con tu cuenta para enviar una repetición.';}
+cloud.subscribe(()=>clearReplay());
+replayButton.onclick=async()=>{const a=replayCandidate,token=replayGeneration;if(!a||a.uid!==cloud.currentUid())return;replayButton.disabled=true;replayStatus.textContent='Enviando repetición…';try{await cloud.submitReplay(a);if(token===replayGeneration){replayStatus.textContent='Solicitud enviada · pendiente de validación del operador';replayCandidate=null;}}catch{if(token===replayGeneration){replayStatus.textContent='No se pudo confirmar el envío; vuelve a intentar.';replayButton.disabled=false;}}};
 let shiftId=null,shiftNotice=0;
 cloud.subscribe(()=>{shiftNotice++;$('shift-status').textContent='';});
 let raceOwner=null,selectedCircuit='sechura',selectedMode='race';
@@ -36,7 +41,7 @@ function toast(message){$('toast').textContent=message;$('toast').style.opacity=
 function screen(next){mode=next;qualitySelect.disabled=mode==='playing';autoSelect.disabled=mode==='playing';frameSample=0;frameCount=0;qualityWindow=0;multiplayer.setEnabled(mode==='menu');$('menu-options').hidden=mode==='playing'||mode==='paused'||mode==='won'||mode==='lost';$('menu-back').hidden=mode==='menu'||mode==='playing';garage.setEnabled(mode!=='playing'&&mode!=='paused');audio.update(0,false,false);input.clear();acc=0;last=null;
   $('overlay').classList.toggle('hidden',mode==='playing');progress.setEnabled(mode!=='playing'&&mode!=='paused');
   if(mode==='paused'){$('headline').textContent='PAUSA';$('description').textContent='Tu carrera está en pausa.';$('start').textContent='Continuar';}
-  if(mode==='won'||mode==='lost'){if(s.mode==='multiplayer'){multiplayer.finish(s);$('headline').textContent=mode==='won'?'¡META ONLINE!':'FIN DE CARRERA';$('description').textContent='Posición provisional: '+s.position+'/'+multiplayer.count()+' · Tiempo: '+s.elapsed.toFixed(1)+' s. Carrera casual sin récord ni XP.';$('start').textContent='Volver al menú';return;}if(activityId){progress.complete(raceOwner,activityId,s,shiftResult(s.jobs||[]));activityId=null;}if(s.mode==='passengers'){const result=shiftResult(s.jobs);$('headline').textContent='FIN DEL TURNO';$('description').textContent='Viajes: '+result.delivered+'/3 · Tarifas: S/ '+result.fares+' · '+(mode==='won'?'Ruta completada':'Vehículo averiado');$('start').textContent='Nuevo turno';if(shiftId&&result.delivered>0){const id=shiftId,owner=raceOwner,token=++shiftNotice;shiftId=null;const k=storageKey('shift:'+id,owner);let localSaved=false;try{localStorage.setItem(k,JSON.stringify({circuit:s.circuit,...result}));localSaved=true;}catch{}$('shift-status').textContent=localSaved?'Turno guardado localmente':'Resultado de este turno';void cloud.saveShift(owner,id,s.circuit,result).then(saved=>{if(token===shiftNotice&&owner===cloud.currentUid())$('shift-status').textContent=saved?'Turno guardado en tu cuenta':localSaved?'Turno local · nube no disponible':'No se pudo guardar el turno';});}return;}if(mode==='won'&&recordId(s.circuit,s.mode)){saveRecord();cloud.saveRace(s,raceOwner);}$('headline').textContent=mode==='won'?'¡META!':'FIN DE CARRERA';$('description').textContent='Distancia: '+Math.floor(s.distance)+' m · Soles: '+s.coins+' · Integridad: '+s.health+'% · Posición: '+s.position+'/4 · Tiempo: '+s.elapsed.toFixed(1)+' s. '+(s.mode==='practice'?'Práctica · sin récord competitivo':bestLabel());$('start').textContent='Volver a correr';}
+  if(mode==='won'||mode==='lost'){if(s.mode==='race'&&s.status==='won'&&raceOwner&&raceOwner===cloud.currentUid()&&activityId&&replayTrace!==null){const payload={uid:raceOwner,id:activityId,circuit:s.circuit,version:REPLAY_VERSION,trace:replayTrace};if(validReplay(payload)){replayCandidate=payload;replayButton.disabled=false;replayStatus.textContent='Repetición lista para enviar a validación.';}}replayTrace=null;if(s.mode==='multiplayer'){multiplayer.finish(s);$('headline').textContent=mode==='won'?'¡META ONLINE!':'FIN DE CARRERA';$('description').textContent='Posición provisional: '+s.position+'/'+multiplayer.count()+' · Tiempo: '+s.elapsed.toFixed(1)+' s. Carrera casual sin récord ni XP.';$('start').textContent='Volver al menú';return;}if(activityId){progress.complete(raceOwner,activityId,s,shiftResult(s.jobs||[]));activityId=null;}if(s.mode==='passengers'){const result=shiftResult(s.jobs);$('headline').textContent='FIN DEL TURNO';$('description').textContent='Viajes: '+result.delivered+'/3 · Tarifas: S/ '+result.fares+' · '+(mode==='won'?'Ruta completada':'Vehículo averiado');$('start').textContent='Nuevo turno';if(shiftId&&result.delivered>0){const id=shiftId,owner=raceOwner,token=++shiftNotice;shiftId=null;const k=storageKey('shift:'+id,owner);let localSaved=false;try{localStorage.setItem(k,JSON.stringify({circuit:s.circuit,...result}));localSaved=true;}catch{}$('shift-status').textContent=localSaved?'Turno guardado localmente':'Resultado de este turno';void cloud.saveShift(owner,id,s.circuit,result).then(saved=>{if(token===shiftNotice&&owner===cloud.currentUid())$('shift-status').textContent=saved?'Turno guardado en tu cuenta':localSaved?'Turno local · nube no disponible':'No se pudo guardar el turno';});}return;}if(mode==='won'&&recordId(s.circuit,s.mode)){saveRecord();cloud.saveRace(s,raceOwner);}$('headline').textContent=mode==='won'?'¡META!':'FIN DE CARRERA';$('description').textContent='Distancia: '+Math.floor(s.distance)+' m · Soles: '+s.coins+' · Integridad: '+s.health+'% · Posición: '+s.position+'/4 · Tiempo: '+s.elapsed.toFixed(1)+' s. '+(s.mode==='practice'?'Práctica · sin récord competitivo':bestLabel());$('start').textContent='Volver a correr';}
 }
 const input=createInput({isPlaying:()=>mode==='playing',onToggle:()=>{if(mode==='playing')screen('paused');else if(mode==='paused')screen('playing');},onBlur:()=>{if(mode==='playing')screen('paused');}});
 let renderer;
@@ -52,8 +57,8 @@ circuitSelect.onchange=updateSelection;modeSelect.onchange=updateSelection;updat
 $('menu-back').onclick=()=>{if(mode==='playing')return;if(mode==='paused'&&!window.confirm('¿Abandonar esta carrera?'))return;multiplayer.close();updateSelection();race.reset(selectedCircuit,selectedMode);renderer?.setCircuit(selectedCircuit);raceHud.setCircuit(selectedCircuit);raceHud.reset();$('headline').textContent='MOTOTAXI RUSH 3D';$('description').textContent='Selecciona tu circuito y modalidad.';$('start').textContent='Iniciar carrera';screen('menu');hud();};
 const garage=createGarage(cloud,paint=>{if(renderer&&mode!=='playing'&&mode!=='paused')renderer.setPlayerPaint(paintHex(paint));});
 $('start').disabled=true;
-try{const result=await createBestRenderer($('view'));renderer=result.renderer;applyQuality(graphics);renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.setCurved(result.engine==='Three.js');$('engine').textContent=result.engine+' · v0.17.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.17.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
-function beginRace(online=false){if(!online&&s.mode==='multiplayer'&&mode!=='paused'&&mode!=='menu'){$('menu-back').click();return;}if(!online&&mode!=='paused'){multiplayer.close();updateSelection();}try{audio.unlock();}catch(error){console.warn('Audio no disponible',error);}if(mode!=='paused'){race.reset(selectedCircuit,selectedMode);renderer.setCircuit(selectedCircuit);raceHud.setCircuit(selectedCircuit);cloud.setCircuit(selectedCircuit);raceOwner=cloud.currentUid();shiftNotice++;activityId=(globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return (c==='x'?r:(r&3)|8).toString(16);}));shiftId=selectedMode==='passengers'?activityId:null;$('shift-status').textContent='';renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');}
+try{const result=await createBestRenderer($('view'));renderer=result.renderer;applyQuality(graphics);renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.setCurved(result.engine==='Three.js');$('engine').textContent=result.engine+' · v0.18.0';$('start').disabled=false;$('engine').title=result.detail||result.engine;}catch(error){$('engine').textContent='Error de motor · v0.18.0';$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
+function beginRace(online=false){if(!online&&s.mode==='multiplayer'&&mode!=='paused'&&mode!=='menu'){$('menu-back').click();return;}if(!online&&mode!=='paused'){multiplayer.close();updateSelection();}try{audio.unlock();}catch(error){console.warn('Audio no disponible',error);}if(mode!=='paused'){race.reset(selectedCircuit,selectedMode);renderer.setCircuit(selectedCircuit);raceHud.setCircuit(selectedCircuit);cloud.setCircuit(selectedCircuit);raceOwner=cloud.currentUid();clearReplay();replayTrace=selectedMode==='race'&&raceOwner?'':null;shiftNotice++;activityId=(globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return (c==='x'?r:(r&3)|8).toString(16);}));shiftId=selectedMode==='passengers'?activityId:null;$('shift-status').textContent='';renderer.setPlayerPaint(paintHex(garage.paint()));raceHud.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');}
 $('start').onclick=()=>beginRace();
 $('sound').onclick=()=>{try{audio.unlock();const muted=audio.toggle();$('sound').textContent=muted?'🔇':'♪';$('sound').setAttribute('aria-pressed',String(!muted));}catch(error){console.warn(error);}};
 $('camera').onclick=()=>{if(renderer){renderer.toggleCamera();}};
@@ -67,6 +72,7 @@ function frame(now){
     acc+=dt;
     while(acc>=fixed&&mode==='playing'){
       acc-=fixed;
+      if(replayTrace!==null){if(replayTrace.length<MAX_TICKS)replayTrace+=encodeInput(input.keys);else replayTrace=null;}
       for(const event of race.step(fixed,input.keys)){toast(({collision:'¡Choque! −25%',coin:'+ S/ 5',pickup:'¡Pasajero a bordo!',drop:'¡Viaje completado!',missed:'Parada perdida'})[event]||event);audio.effect(event==='collision'?'collision':'coin');}
       if(s.mode==='multiplayer')multiplayer.update(s,fixed);
       if(s.status!=='playing')screen(s.status);
@@ -74,6 +80,6 @@ function frame(now){
     toastTime=Math.max(0,toastTime-dt);if(!toastTime)$('toast').style.opacity=0;hud();
   }
   audio.update(s.speed,input.keys.has('gas'),mode==='playing');
-  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.17.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
+  try{renderer.render(s,input.keys,dt);}catch(error){input.clear();screen('paused');$('engine').textContent='Error gráfico · v0.18.0';$('description').textContent='Error gráfico. Recarga la página para reiniciar.';$('start').disabled=true;console.error(error);return;}requestAnimationFrame(frame);
 }
 hud();if(renderer)requestAnimationFrame(frame);
