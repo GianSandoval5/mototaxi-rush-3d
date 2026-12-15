@@ -1,12 +1,13 @@
-import {normalizePaint} from './garage-catalog.mjs?v=0.11.0';
-import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.11.0';
-import {firebaseConfig} from './firebase-config.mjs?v=0.11.0';
+import {getCircuit,recordId} from './circuits.mjs?v=0.12.0';
+import {normalizePaint} from './garage-catalog.mjs?v=0.12.0';
+import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.12.0';
+import {firebaseConfig} from './firebase-config.mjs?v=0.12.0';
 const CDN='https://www.gstatic.com/firebasejs/12.11.0/';
 export function createCloud(){
  const $=id=>document.getElementById(id),status=$('cloud-status'),account=$('cloud-account'),record=$('cloud-record');
  const google=$('google-login'),guest=$('guest-login'),logout=$('cloud-logout'),retry=$('cloud-retry');
  let A,F,auth,db,user=null,ready=false,busy=false,syncing=false,pendingMemory=new Map();
- const listeners=new Set();
+ const listeners=new Set();let selectedCircuit='sechura';
  function notify(){for(const fn of listeners)try{fn(user?.uid||null);}catch(e){console.warn(e);}}
  function subscribe(fn){listeners.add(fn);fn(user?.uid||null);return ()=>listeners.delete(fn);}
  async function loadGarage(uid){if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');const snap=await F.getDoc(F.doc(db,'users',uid,'garage','settings'));return snap.exists()?normalizePaint(snap.data().paint):null;}
@@ -14,13 +15,13 @@ export function createCloud(){
  function say(message){status.textContent=message;}
  function controls(){google.disabled=!ready||busy||!!(user&&!user.isAnonymous);guest.disabled=!ready||busy||!!user;logout.disabled=!ready||busy||!user;retry.disabled=!ready||busy||syncing||!user;}
  function showRecord(r){record.textContent=r?'Récord en nube: '+r.bestTime.toFixed(1)+' s · S/ '+r.bestCoins+' · '+r.bestPosition+'º':'Sin récord en la nube';}
- function key(uid){return 'mototaxi-cloud-pending:'+uid;}
- function pending(uid){let saved=null;try{saved=JSON.parse(localStorage.getItem(key(uid))||'null');}catch{}return mergeRecords(saved,pendingMemory.get(uid));}
- function setPending(uid,r){pendingMemory.set(uid,r);try{if(r)localStorage.setItem(key(uid),JSON.stringify(r));else localStorage.removeItem(key(uid));}catch{}}
+ function key(uid,circuit){return 'mototaxi-cloud-pending:'+uid+(circuit==='sechura'?'':':'+circuit);}
+ function pending(uid,circuit){let saved=null;try{saved=JSON.parse(localStorage.getItem(key(uid,circuit))||'null');}catch{}return mergeRecords(saved,pendingMemory.get(key(uid,circuit)));}
+ function setPending(uid,circuit,r){pendingMemory.set(key(uid,circuit),r);try{if(r)localStorage.setItem(key(uid,circuit),JSON.stringify(r));else localStorage.removeItem(key(uid,circuit));}catch{}}
  function errorText(e){const code=e?.code||'';if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment')return 'Abre el juego en Safari o Chrome y vuelve a intentar Google.';if(code==='auth/credential-already-in-use'||code==='auth/account-exists-with-different-credential')return 'Esa cuenta ya existe. Tu invitado no se ha combinado: sincroniza antes de salir.';if(code==='permission-denied')return 'Firestore aún no permite guardar. Revisa las reglas.';if(code==='auth/popup-closed-by-user')return 'Acceso cancelado.';return 'No se pudo conectar. Puedes seguir jugando localmente.';}
  async function sync(){
    if(!user||syncing)return;
-   const uid=user.uid,ref=F.doc(db,'users',uid,'records','sechura'),queued=pending(uid);
+   const uid=user.uid,circuit=selectedCircuit,ref=F.doc(db,'users',uid,'records',circuit),queued=pending(uid,circuit);
    syncing=true;controls();say('Sincronizando…');
    try{
      let value;
@@ -29,12 +30,12 @@ export function createCloud(){
          const snap=await tx.get(ref),merged=mergeRecords(snap.exists()?snap.data():null,queued);
          tx.set(ref,{...merged,updatedAt:F.serverTimestamp()});return merged;
        });
-       const latest=pending(uid);
-       if(JSON.stringify(latest)===JSON.stringify(queued))setPending(uid,null);
+       const latest=pending(uid,circuit);
+       if(JSON.stringify(latest)===JSON.stringify(queued))setPending(uid,circuit,null);
      }else{const snap=await F.getDoc(ref);value=normalizeRecord(snap.exists()?snap.data():null);}
-     if(user?.uid===uid){showRecord(value);say(pending(uid)?'Hay resultados pendientes; pulsa Sincronizar.':'Nube conectada');}
-   }catch(e){if(user?.uid===uid)say(errorText(e)+(queued?' Récord pendiente en este dispositivo.':''));}
-   finally{syncing=false;controls();if(user&&user.uid!==uid)void sync();}
+     if(user?.uid===uid&&selectedCircuit===circuit){showRecord(value);say(pending(uid,circuit)?'Hay resultados pendientes; pulsa Sincronizar.':'Nube conectada');}
+   }catch(e){if(user?.uid===uid&&selectedCircuit===circuit)say(errorText(e)+(queued?' Récord pendiente en este dispositivo.':''));}
+   finally{syncing=false;controls();if(user&&(user.uid!==uid||selectedCircuit!==circuit))void sync();}
  }
  async function action(fn){
    if(!ready||busy)return;busy=true;controls();
@@ -55,10 +56,10 @@ export function createCloud(){
    }catch(e){say(errorText(e));}
  }
  function saveRace(s,owner){
-   const r=completedRecord(s);
-   if(!r||!owner||user?.uid!==owner)return;
-   setPending(owner,mergeRecords(pending(owner),r));void sync();
+   const circuit=recordId(s.circuit,s.mode),r=completedRecord(s);
+   if(!circuit||!r||!owner||user?.uid!==owner)return;
+   setPending(owner,circuit,mergeRecords(pending(owner,circuit),r));void sync();
  }
  void init();
- return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage};
+ return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
 }
