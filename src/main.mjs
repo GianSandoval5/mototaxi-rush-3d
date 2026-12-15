@@ -1,3 +1,4 @@
+import {getDistrict} from './world.mjs';
 import {createRace} from './race.mjs';
 import {createRenderer} from './renderer.mjs';
 import {createInput} from './input.mjs';
@@ -6,7 +7,7 @@ let mode='menu',last=null,acc=0,toastTime=0;
 const fixed=1/60;
 function hud(){
   $('speed').textContent=Math.round(s.speed*3.6);$('distance').textContent=Math.floor(s.distance);$('coins').textContent=s.coins;
-  $('health').style.width=s.health+'%';$('health').style.background=s.health<35?'#f45e49':'#eab04a';
+  $('district').textContent=getDistrict(s.distance).name;$('nitro-level').style.width=s.nitro+'%';$('health').style.width=s.health+'%';$('health').style.background=s.health<35?'#f45e49':'#eab04a';
 }
 function toast(message){$('toast').textContent=message;$('toast').style.opacity=1;toastTime=1.3;}
 function screen(next){mode=next;input.clear();acc=0;last=null;
@@ -30,6 +31,6 @@ function frame(now){
     }
     toastTime=Math.max(0,toastTime-dt);if(!toastTime)$('toast').style.opacity=0;hud();
   }
-  renderer.render(s,input.keys);requestAnimationFrame(frame);
+  renderer.render(s,input.keys,dt);requestAnimationFrame(frame);
 }
 hud();if(renderer)requestAnimationFrame(frame);
