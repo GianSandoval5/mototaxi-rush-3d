@@ -13,13 +13,12 @@ export function createCloud(){
  async function loadGarage(uid){if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');const snap=await F.getDoc(F.doc(db,'users',uid,'garage','settings'));return snap.exists()?normalizePaint(snap.data().paint):null;}
  async function saveGarage(uid,paint){if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');await F.setDoc(F.doc(db,'users',uid,'garage','settings'),{uid,paint:normalizePaint(paint),updatedAt:F.serverTimestamp()});}
  async function saveShift(uid,id,circuit,result){
-   const label=document.getElementById('shift-status');
-   if(!uid||user?.uid!==uid){label.textContent='Turno guardado localmente';return;}
+   if(!uid||user?.uid!==uid)return false;
    try{
      const ref=F.doc(db,'users',uid,'shifts',id);
      await F.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{uid,circuit,delivered:result.delivered,fares:result.fares,createdAt:F.serverTimestamp()});});
-     if(user?.uid===uid)label.textContent='Turno guardado en tu cuenta';
-   }catch{if(user?.uid===uid)label.textContent='Turno local; no se pudo guardar en nube';}
+     return true;
+   }catch{return false;}
  }
  function say(message){status.textContent=message;}
  function controls(){google.disabled=!ready||busy||!!(user&&!user.isAnonymous);guest.disabled=!ready||busy||!!user;logout.disabled=!ready||busy||!user;retry.disabled=!ready||busy||syncing||!user;}
