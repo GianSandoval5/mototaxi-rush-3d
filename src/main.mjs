@@ -21,7 +21,10 @@ createPwa(()=>mode==='menu'||mode==='won'||mode==='lost');
 const fixed=1/60,audio=createAudio(),raceHud=createRaceHud(),cloud=createCloud();
 const progress=createProgress(cloud);createLeaderboard(cloud);
 let activityId=null,replayTrace=null,replayCandidate=null,replayGeneration=0;
-const replayButton=$('replay-submit'),replayStatus=$('replay-status');
+const replayButton=$('replay-submit'),replayStatus=$('replay-status'),replayRefresh=$('replay-refresh');
+let replayHistoryToken=0;
+cloud.subscribe(()=>{replayHistoryToken++;$('replay-history').replaceChildren();$('replay-history-status').textContent='';replayRefresh.disabled=!cloud.currentUid();});
+replayRefresh.onclick=async()=>{const token=++replayHistoryToken,uid=cloud.currentUid();if(!uid)return;replayRefresh.disabled=true;$('replay-history-status').textContent='Consultando…';try{const rows=await cloud.loadSubmissions(uid);if(token!==replayHistoryToken)return;const items=rows.map(row=>{const li=document.createElement('li');const labels={pending:'Pendiente',verified:'Validada',rejected:'Rechazada'};li.textContent=row.circuit+' · '+(labels[row.status]||'Desconocida')+(row.status==='verified'&&Number.isFinite(row.result?.time)?' · '+row.result.time.toFixed(2)+' s':'');return li;});$('replay-history').replaceChildren(...items);$('replay-history-status').textContent=rows.length?'Últimas solicitudes':'Sin solicitudes';}catch{if(token===replayHistoryToken)$('replay-history-status').textContent='No se pudo consultar el historial';}finally{if(token===replayHistoryToken)replayRefresh.disabled=!cloud.currentUid();}};
 function clearReplay(){replayGeneration++;replayCandidate=null;replayTrace=null;replayButton.disabled=true;replayStatus.textContent='Completa una carrera arcade con tu cuenta para enviar una repetición.';}
 cloud.subscribe(()=>clearReplay());
 replayButton.onclick=async()=>{const a=replayCandidate,token=replayGeneration;if(!a||a.uid!==cloud.currentUid())return;replayButton.disabled=true;replayStatus.textContent='Enviando repetición…';try{await cloud.submitReplay(a);if(token===replayGeneration){replayStatus.textContent='Solicitud enviada · pendiente de validación del operador';replayCandidate=null;}}catch{if(token===replayGeneration){replayStatus.textContent='No se pudo confirmar el envío; vuelve a intentar.';replayButton.disabled=false;}}};
