@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.8.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.9.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
@@ -46,3 +46,9 @@ Posición destacada 1–4, aviso de adelantamiento, distancia restante, barra de
 
 ## v0.8 — Circuito curvo
 Five smooth bends, continuous road/sidewalk meshes in Three.js, decorative side streets and crosswalks, camera looking ahead, vehicles and collectibles following the same arc-length route. The live minimap follows the new route. Lane-based arcade steering automatically follows the track; side streets are decorative, not navigable. Legacy WebGL remains a straight fallback with its own straight minimap. Original procedural models, not a geographic reconstruction or GLTF assets. 22 isolated course assertions; visual GPU validation pending.
+
+## v0.9 — Firebase
+Google por popup, acceso anónimo opcional y vinculación de invitado con Google si la cuenta no existe. El juego local no requiere Firebase. Récord privado en `users/{uid}/records/sechura`; se guarda solo una carrera completada iniciada con la misma cuenta, con transacción para conservar mejores marcas. Los resultados pendientes quedan en el dispositivo por UID; pulsa Sincronizar para reintentar. No se importan los récords locales anteriores automáticamente, ni se publican clasificaciones. Los datos son declarados por el cliente y no son una prueba antitrampas. Analytics no está activado en el código.
+
+### Despliegue
+Desde la raíz del repo, con Firebase CLI autenticada en tu cuenta: `npm run build:hosting`, después `firebase deploy --only firestore:rules,hosting --project mototaxi-rush-3d`. Revisar las reglas antes de sustituir las existentes. El build copia únicamente index.html y src/ a dist. Para probar en GitHub Pages, publicar primero las reglas desde Firebase Console. El acceso con Google puede requerir Safari/Chrome en vez de un navegador integrado. No usar credenciales de administrador en el cliente. Pruebas de reglas en emulador y conexión real pendientes.
