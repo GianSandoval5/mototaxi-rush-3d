@@ -1,11 +1,11 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.3 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.4 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. No hay dependencias externas.
 
-Controles: WASD o flechas; espacio para nitro, P para pausa. También hay botones táctiles. Meta: 1200 m, evitando tráfico y recogiendo soles virtuales.
+Controles: WASD o flechas; espacio para nitro, P para pausa y C para cambiar de cámara. También hay botones táctiles. Meta: 1200 m, evitando tráfico y recogiendo soles virtuales.
 
 ## Arquitectura
 - `src/race.mjs`: simulación determinista, reglas y eventos, sin DOM.
@@ -20,6 +20,9 @@ Con Node.js 20 o posterior, ejecutar `npm test` desde la raíz del repositorio. 
 
 ## Circuito v0.3
 Tres zonas consecutivas de 400 m: Barrio San Martín, Centro de Sechura y Camino a la costa. Los nombres son referencias culturales; la geometría y la ruta son imaginarias y no representan un mapa real. Modelo de mototaxi procedural con techo curvo escalonado, cabina, conductor y luces. HUD con barra de nitro y cámara suavizada. No hay modelos GLTF ni texturas fotográficas todavía.
+
+## Mejoras v0.4
+Materiales procedurales de asfalto, estuco y pavimento; iluminación direccional y ambiental, reflejos aproximados en metal y pintura, sombras suaves de contacto bajo vehículos y cielo en degradado. Dos cámaras en tercera persona (centrada y lateral). Sin texturas fotográficas ni modelos GLTF todavía. El botón de cámara también funciona en pantallas táctiles. Validación visual en dispositivos reales pendiente.
 
 ## Roadmap
 - Evaluar migración gradual a TypeScript y Three.js (#1).

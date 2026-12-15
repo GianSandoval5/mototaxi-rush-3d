@@ -19,6 +19,8 @@ const input=createInput({isPlaying:()=>mode==='playing',onToggle:()=>{if(mode===
 let renderer;
 try{renderer=createRenderer($('view'));}catch(error){$('description').textContent='No se pudo iniciar WebGL. Prueba otro navegador con aceleración gráfica.';$('start').disabled=true;console.error(error);}
 $('start').onclick=()=>{if(mode!=='paused'){race.reset();toastTime=0;$('toast').style.opacity=0;hud();}screen('playing');};
+$('camera').onclick=()=>{if(renderer){renderer.toggleCamera();}};
+window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='c'&&!e.repeat&&renderer)renderer.toggleCamera();});
 $('pause').onclick=()=>{if(mode==='playing')screen('paused');};
 function frame(now){
   const dt=last===null?0:Math.min(.1,Math.max(0,(now-last)/1000));last=now;
