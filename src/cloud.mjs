@@ -1,7 +1,8 @@
-import {getCircuit,recordId} from './circuits.mjs?v=0.14.0';
-import {normalizePaint} from './garage-catalog.mjs?v=0.14.0';
-import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.14.0';
-import {firebaseConfig} from './firebase-config.mjs?v=0.14.0';
+import {validCode,canJoin,canStart,sampleState} from './multiplayer-logic.mjs?v=0.15.0';
+import {getCircuit,recordId} from './circuits.mjs?v=0.15.0';
+import {normalizePaint} from './garage-catalog.mjs?v=0.15.0';
+import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.15.0';
+import {firebaseConfig} from './firebase-config.mjs?v=0.15.0';
 const CDN='https://www.gstatic.com/firebasejs/12.11.0/';
 export function createCloud(){
  const $=id=>document.getElementById(id),status=$('cloud-status'),account=$('cloud-account'),record=$('cloud-record');
@@ -36,6 +37,17 @@ export function createCloud(){
    const snap=await F.getDocsFromServer(F.query(F.collection(db,'leaderboards',id,'entries'),F.orderBy('time','asc'),F.limit(10)));
    return snap.docs.map(doc=>doc.data()).filter(r=>typeof r.alias==='string'&&r.alias.length<=40&&Number.isFinite(r.time)&&r.time>0&&r.time<=86400).map(r=>({alias:r.alias,time:r.time}));
  }
+ function roomRef(id){if(!user||!validCode(id))throw Error('Sala no válida');return F.doc(db,'rooms',id);}
+ async function createRoom(circuit){
+   const uid=user?.uid;if(!uid)throw Error('Inicia sesión');const id=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+   const ref=roomRef(id);await F.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(snap.exists())throw Error('Código ocupado');tx.set(ref,{host:uid,members:[uid],circuit:getCircuit(circuit).id,status:'waiting',createdAt:F.serverTimestamp(),startAt:null});});return id;
+ }
+ async function joinRoom(id){const uid=user?.uid,ref=roomRef(id);await F.runTransaction(db,async tx=>{const snap=await tx.get(ref),r=snap.data();if(!canJoin(r,uid))throw Error('Sala llena o iniciada');if(!r.members.includes(uid))tx.update(ref,{members:[...r.members,uid]});});return id;}
+ async function startRoom(id){const uid=user?.uid,ref=roomRef(id);await F.runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!canStart(snap.data(),uid))throw Error('No se puede iniciar');tx.update(ref,{status:'started',startAt:F.serverTimestamp()});});}
+ async function leaveRoom(id){const uid=user?.uid,ref=roomRef(id);await F.runTransaction(db,async tx=>{const snap=await tx.get(ref),r=snap.data();if(!r||r.status!=='waiting'||!r.members.includes(uid))return;if(r.host===uid)tx.update(ref,{status:'closed'});else tx.update(ref,{members:r.members.filter(v=>v!==uid)});});}
+ function watchRoom(id,onValue,onError){return F.onSnapshot(roomRef(id),{includeMetadataChanges:true},snap=>{if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)onValue(snap.exists()?snap.data():null);},onError);}
+ function watchRoomStates(id,onValue,onError){roomRef(id);return F.onSnapshot(F.query(F.collection(db,'rooms',id,'states'),F.limit(4)),snap=>onValue(snap.docs.map(d=>[d.id,d.data()])),onError);}
+ async function writeRoomState(id,state){const uid=user?.uid;roomRef(id);await F.setDoc(F.doc(db,'rooms',id,'states',uid),{uid,...sampleState(state),updatedAt:F.serverTimestamp()});}
  function say(message){status.textContent=message;}
  function controls(){google.disabled=!ready||busy||!!(user&&!user.isAnonymous);guest.disabled=!ready||busy||!!user;logout.disabled=!ready||busy||!user;retry.disabled=!ready||busy||syncing||!user;}
  function showRecord(r){record.textContent=r?'Récord en nube: '+r.bestTime.toFixed(1)+' s · S/ '+r.bestCoins+' · '+r.bestPosition+'º':'Sin récord en la nube';}
@@ -85,5 +97,5 @@ export function createCloud(){
    setPending(owner,circuit,mergeRecords(pending(owner,circuit),r));void sync();
  }
  void init();
- return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,saveActivity,loadActivities,loadLeaderboard,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
+ return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage,saveShift,saveActivity,loadActivities,loadLeaderboard,createRoom,joinRoom,startRoom,leaveRoom,watchRoom,watchRoomStates,writeRoomState,setCircuit(id){selectedCircuit=getCircuit(id).id;showRecord(null);if(user)void sync();}};
 }

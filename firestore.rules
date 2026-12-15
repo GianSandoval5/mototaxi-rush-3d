@@ -81,6 +81,72 @@ service cloud.firestore {
         && request.query.limit <= 10;
       allow write: if false;
     }
+    function signedIn() { return request.auth != null; }
+    function roomAlive(r) { return r.createdAt + duration.value(2, 'h') > request.time; }
+    function roomMember(code) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.members
+        && roomAlive(get(/databases/$(database)/documents/rooms/$(code)).data);
+    }
+    match /rooms/{code} {
+      function validRoom() {
+        let d = request.resource.data;
+        return code.matches('^[0-9A-F]{16}$')
+          && d.keys().hasAll(['host','members','circuit','status','createdAt','startAt'])
+          && d.keys().hasOnly(['host','members','circuit','status','createdAt','startAt'])
+          && d.host == request.auth.uid && d.members == [request.auth.uid]
+          && d.circuit in ['sechura','paita','catacaos'] && d.status == 'waiting'
+          && d.createdAt == request.time && d.startAt == null;
+      }
+      function joinOrLeave() {
+        let before = resource.data.members;
+        let after = request.resource.data.members;
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && after is list && after.size() <= 4 && after.toSet().size() == after.size()
+          && resource.data.host in after
+          && ((! (request.auth.uid in before) && request.auth.uid in after
+                && after.size() == before.size() + 1 && after.hasAll(before))
+            || (request.auth.uid in before && !(request.auth.uid in after)
+                && after.size() == before.size() - 1 && before.hasAll(after)));
+      }
+      function hostAction() {
+        let d = request.resource.data;
+        return request.auth.uid == resource.data.host
+          && ((d.diff(resource.data).affectedKeys().hasOnly(['status','startAt'])
+              && d.status == 'started' && resource.data.members.size() >= 2
+              && d.startAt == request.time)
+            || (d.diff(resource.data).affectedKeys().hasOnly(['status']) && d.status == 'closed'));
+      }
+      allow get: if signedIn();
+      allow list, delete: if false;
+      allow create: if signedIn() && validRoom();
+      allow update: if signedIn() && roomAlive(resource.data) && resource.data.status == 'waiting'
+        && (joinOrLeave() || hostAction());
+      match /states/{uid} {
+        function validState() {
+          let d = request.resource.data;
+          return d.keys().hasAll(['uid','distance','x','speed','elapsed','status','updatedAt'])
+            && d.keys().hasOnly(['uid','distance','x','speed','elapsed','status','updatedAt'])
+            && d.uid == uid && d.distance is number && d.distance >= 0 && d.distance <= 1200
+            && d.x is number && d.x >= -4.8 && d.x <= 4.8
+            && d.speed is number && d.speed >= 0 && d.speed <= 32
+            && d.elapsed is number && d.elapsed >= 0 && d.elapsed <= 86400
+            && d.status in ['playing','won','lost'] && (d.status != 'won' || d.distance == 1200)
+            && d.updatedAt == request.time;
+        }
+        function raceStarted() {
+          let r = get(/databases/$(database)/documents/rooms/$(code)).data;
+          return r.status == 'started' && r.startAt + duration.value(5, 's') <= request.time;
+        }
+        allow get: if roomMember(code);
+        allow list: if roomMember(code) && request.query.limit <= 4;
+        allow create: if owner(uid) && roomMember(code) && raceStarted() && validState();
+        allow update: if owner(uid) && roomMember(code) && raceStarted() && validState()
+          && resource.data.status == 'playing' && request.resource.data.distance >= resource.data.distance
+          && request.resource.data.elapsed >= resource.data.elapsed
+          && request.time >= resource.data.updatedAt + duration.value(1, 's');
+        allow delete: if false;
+      }
+    }
     match /{document=**} {
       allow read, write: if false;
     }
