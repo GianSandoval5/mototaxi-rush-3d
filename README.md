@@ -1,6 +1,6 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.9.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
+Prototipo v0.10.0 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
 ## Jugar localmente
 Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. El nuevo renderizador carga Three.js 0.170.0 desde jsDelivr; si falla, se intenta el motor WebGL anterior. Se necesita Internet para el motor nuevo.
@@ -52,3 +52,6 @@ Google por popup, acceso anónimo opcional y vinculación de invitado con Google
 
 ### Despliegue
 Desde la raíz del repo, con Firebase CLI autenticada en tu cuenta: `npm run build:hosting`, después `firebase deploy --only firestore:rules,hosting --project mototaxi-rush-3d`. Revisar las reglas antes de sustituir las existentes. El build copia únicamente index.html y src/ a dist. Para probar en GitHub Pages, publicar primero las reglas desde Firebase Console. El acceso con Google puede requerir Safari/Chrome en vez de un navegador integrado. No usar credenciales de administrador en el cliente. Pruebas de reglas en emulador y conexión real pendientes.
+
+## v0.10 — Garaje por UID
+Seis pinturas cosméticas gratuitas; selección local separada por UID y opción explícita para guardar/recargar `users/{uid}/garage/settings` con campo `uid`. Los récords privados anteriores siguen en `users/{uid}/records/sechura` sin migración. Los nuevos récords locales se separan también por UID; no se importan automáticamente los antiguos récords locales globales para evitar asignarlos a otra cuenta. Los datos de invitado no autenticado quedan en su propio espacio local. Las reglas nuevas deben publicarse antes de usar el garaje en nube. No hay compras ni economía confiable todavía. Doce aserciones de catálogo y aislamiento de claves pasaron en JavaScript aislado. Pruebas del emulador y navegador pendientes.

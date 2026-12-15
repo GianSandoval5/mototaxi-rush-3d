@@ -1,10 +1,16 @@
-import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.9.0';
-import {firebaseConfig} from './firebase-config.mjs?v=0.9.0';
+import {normalizePaint} from './garage-catalog.mjs?v=0.10.0';
+import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.10.0';
+import {firebaseConfig} from './firebase-config.mjs?v=0.10.0';
 const CDN='https://www.gstatic.com/firebasejs/12.11.0/';
 export function createCloud(){
  const $=id=>document.getElementById(id),status=$('cloud-status'),account=$('cloud-account'),record=$('cloud-record');
  const google=$('google-login'),guest=$('guest-login'),logout=$('cloud-logout'),retry=$('cloud-retry');
  let A,F,auth,db,user=null,ready=false,busy=false,syncing=false,pendingMemory=new Map();
+ const listeners=new Set();
+ function notify(){for(const fn of listeners)try{fn(user?.uid||null);}catch(e){console.warn(e);}}
+ function subscribe(fn){listeners.add(fn);fn(user?.uid||null);return ()=>listeners.delete(fn);}
+ async function loadGarage(uid){if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');const snap=await F.getDoc(F.doc(db,'users',uid,'garage','settings'));return snap.exists()?normalizePaint(snap.data().paint):null;}
+ async function saveGarage(uid,paint){if(!uid||user?.uid!==uid)throw Error('Cuenta no disponible');await F.setDoc(F.doc(db,'users',uid,'garage','settings'),{uid,paint:normalizePaint(paint),updatedAt:F.serverTimestamp()});}
  function say(message){status.textContent=message;}
  function controls(){google.disabled=!ready||busy||!!(user&&!user.isAnonymous);guest.disabled=!ready||busy||!!user;logout.disabled=!ready||busy||!user;retry.disabled=!ready||busy||syncing||!user;}
  function showRecord(r){record.textContent=r?'Récord en nube: '+r.bestTime.toFixed(1)+' s · S/ '+r.bestCoins+' · '+r.bestPosition+'º':'Sin récord en la nube';}
@@ -45,7 +51,7 @@ export function createCloud(){
      const [appModule,authModule,firestoreModule]=await Promise.all([import(CDN+'firebase-app.js'),import(CDN+'firebase-auth.js'),import(CDN+'firebase-firestore.js')]);
      A=authModule;F=firestoreModule;
      const app=appModule.initializeApp(firebaseConfig);auth=A.getAuth(app);db=F.getFirestore(app);
-     A.onAuthStateChanged(auth,u=>{user=u;ready=true;account.textContent=u?(u.isAnonymous?'Invitado conectado':u.displayName||'Cuenta Google'):'Sin cuenta · juego local';showRecord(null);say(u?'Conectando…':'Inicia sesión para guardar récords');controls();if(u)void sync();},e=>{say(errorText(e));});
+     A.onAuthStateChanged(auth,u=>{user=u;ready=true;account.textContent=u?(u.isAnonymous?'Invitado conectado':u.displayName||'Cuenta Google'):'Sin cuenta · juego local';showRecord(null);say(u?'Conectando…':'Inicia sesión para guardar récords');controls();notify();if(u)void sync();},e=>{say(errorText(e));});
    }catch(e){say(errorText(e));}
  }
  function saveRace(s,owner){
@@ -54,5 +60,5 @@ export function createCloud(){
    setPending(owner,mergeRecords(pending(owner),r));void sync();
  }
  void init();
- return {currentUid:()=>user?.uid||null,saveRace};
+ return {currentUid:()=>user?.uid||null,saveRace,subscribe,loadGarage,saveGarage};
 }

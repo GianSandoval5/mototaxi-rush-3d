@@ -1,6 +1,6 @@
-import {createCourse} from './course.mjs?v=0.9.0';
+import {createCourse} from './course.mjs?v=0.10.0';
 // Three.js renderer, independent from race simulation.
-import {getDistrict} from './world.mjs?v=0.9.0';
+import {getDistrict} from './world.mjs?v=0.10.0';
 export function createThreeRenderer(T,canvas){
   const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -73,7 +73,7 @@ export function createThreeRenderer(T,canvas){
     return g;
   }
   function car(paint){const g=new T.Group();box(g,paint,0,.62,0,1.85,.67,3.3,true);mesh(g,ball,M.glass,0,1.05,.08,.79,.60,1.12,true);for(const x of [-.93,.93])for(const z of [-1.06,1.06])wheel(g,x,z);for(const x of [-.65,.65])box(g,M.redlight,x,.70,1.67,.38,.13,.055);return g;}
-  const player=taxi(paints[0]);scene.add(player);
+  const playerPaint=paints[0].clone();const player=taxi(playerPaint);scene.add(player);
   const finish=new T.Group();for(let row=0;row<2;row++)for(let col=0;col<12;col++)box(finish,(row+col)%2?M.rubber:M.trim,col-5.5,.012,row*.5,1,.018,.5);scene.add(finish);
   const trafficModels=[],tokenModels=[],rivalModels=[];
   const ground=box(scene,M.sand,0,-.14,-57,260,.24,260);
@@ -152,5 +152,5 @@ export function createThreeRenderer(T,canvas){
     camera.position.set(camX+side,mode===1?3.5:4.1,mode===1?6.7:7.6);camera.fov=(w/h<.8?67:58)+state.speed*.15;camera.updateProjectionMatrix();const ahead=course.relative(state.distance,state.distance+12);camera.lookAt(camX*.8+ahead.x,1.45,ahead.z);
     gl.render(scene,camera);
   }
-  return {render,toggleCamera(){mode=(mode+1)%2;return mode;}};
+  return {render,setPlayerPaint(hex){playerPaint.color.setHex(hex);},toggleCamera(){mode=(mode+1)%2;return mode;}};
 }
