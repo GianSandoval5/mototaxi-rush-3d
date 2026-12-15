@@ -1,5 +1,5 @@
-import {createCourse} from './course.mjs?v=0.10.0';
-import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.10.0';
+import {createCourse} from './course.mjs?v=0.11.0';
+import {courseProgress,positionTrend,courseNotice,mapMarkers} from './hud-logic.mjs?v=0.11.0';
 export function createRaceHud(){
  const $=id=>document.getElementById(id),rank=$('rank-card'),notice=$('zone-notice'),trend=$('rank-trend');
  const markers=['player','rival-0','rival-1','rival-2'].map(id=>$('map-'+id));

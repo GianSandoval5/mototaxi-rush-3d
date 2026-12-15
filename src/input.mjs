@@ -1,4 +1,4 @@
-import {createActionState} from './action-state.mjs?v=0.10.0';
+import {createActionState} from './action-state.mjs?v=0.11.0';
 const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake',' ':'nitro'};
 export function createInput({isPlaying,onToggle,onBlur}){
   const state=createActionState(),buttons=[...document.querySelectorAll('[data-key]')];

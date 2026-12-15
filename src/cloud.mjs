@@ -1,6 +1,6 @@
-import {normalizePaint} from './garage-catalog.mjs?v=0.10.0';
-import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.10.0';
-import {firebaseConfig} from './firebase-config.mjs?v=0.10.0';
+import {normalizePaint} from './garage-catalog.mjs?v=0.11.0';
+import {normalizeRecord,mergeRecords,completedRecord} from './cloud-records.mjs?v=0.11.0';
+import {firebaseConfig} from './firebase-config.mjs?v=0.11.0';
 const CDN='https://www.gstatic.com/firebasejs/12.11.0/';
 export function createCloud(){
  const $=id=>document.getElementById(id),status=$('cloud-status'),account=$('cloud-account'),record=$('cloud-record');
