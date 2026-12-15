@@ -1,24 +1,26 @@
 # Mototaxi Rush 3D
 
-Prototipo v0.1 de carreras arcade inspirado en Sechura, Piura, Perú. Escenario ficticio, no es una reconstrucción de calles reales. Autor del proyecto: Gian Sandoval.
+Prototipo v0.2 de carreras arcade inspirado en Sechura, Piura, Perú. Autor del proyecto: Gian Sandoval. El circuito es ficticio.
 
-## Jugar
-Abre `index.html` en un navegador con WebGL. No requiere dependencias, conexión a Internet, compilación ni GitHub Actions. Alternativamente, sirve esta carpeta con `python3 -m http.server 8080` y visita `http://localhost:8080`.
+## Jugar localmente
+Desde la carpeta del proyecto, ejecuta `python3 -m http.server 8080` y visita http://localhost:8080. Se requiere un navegador con WebGL y un servidor HTTP para los módulos ES; no abras el HTML directamente con file://. No hay dependencias externas.
 
-- A / D o flechas izquierda/derecha: dirección.
-- W / flecha arriba: acelerar.
-- S / flecha abajo: frenar.
-- Espacio: nitro (se recarga automáticamente).
-- P: pausa. En pantallas táctiles, usa los botones.
-- Llega a 1 200 metros sin perder toda la integridad. Recoge monedas virtuales y esquiva el tráfico.
+Controles: WASD o flechas; espacio para nitro, P para pausa. También hay botones táctiles. Meta: 1200 m, evitando tráfico y recogiendo soles virtuales.
 
-## Arquitectura inicial
-HTML, CSS y JavaScript sin dependencias; renderizado WebGL con mallas tridimensionales procedurales, cámara de seguimiento, iluminación direccional y niebla. El estado de juego se actualiza en el bucle de animación. La física es arcade, no simulación física real.
+## Arquitectura
+- `src/race.mjs`: simulación determinista, reglas y eventos, sin DOM.
+- `src/renderer.mjs`: renderizado WebGL procedural.
+- `src/input.mjs`: teclado y punteros.
+- `src/main.mjs`: ciclo fijo a 60 Hz, HUD y estados de interfaz.
+- `src/style.css`: presentación.
+
+## Pruebas
+Con Node.js 20 o posterior, ejecutar `npm test` desde la raíz del repositorio. No requiere npm install. Diez escenarios de regresión de la simulación: reinicio, aceleración, freno, dirección, nitro, choque, monedas, victoria, derrota y paso inválido. La validación visual en navegadores reales sigue pendiente (#2).
 
 ## Roadmap
-- v0.2: separar motor gráfico, simulación y UI; pruebas unitarias; migración a TypeScript/Three.js si se decide.
-- v0.3: modelos GLTF propios y referencias geográficas autorizadas; circuitos, rivales y sonido.
-- v0.4: modo pasajeros, garaje y récords locales.
-- v0.5: persistencia y multijugador; evaluar Firebase.
+- Evaluar migración gradual a TypeScript y Three.js (#1).
+- Validar navegadores y móviles (#2).
+- Circuito inspirado en Sechura (#3).
+- Pasajeros, garaje, récords y multijugador.
 
-No incluye workflows de GitHub Actions. El despliegue y una licencia open source explícita quedan pendientes de decisión.
+Sin workflows de GitHub Actions. Licencia y despliegue pendientes.
